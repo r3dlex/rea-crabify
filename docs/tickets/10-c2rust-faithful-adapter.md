@@ -1,8 +1,8 @@
-# 10: c2rust faithful stage adapter
+# 10: c2rust faithful stage adapter (C)
 
 **Milestone:** M5
 
-**What to build:** `crabify-faithful` skill; `translate c2rust <unit>` invoking a user-installed `c2rust transpile` with a generated `compile_commands.json`, placing output in the faithful crate, recording tool version and output digest; fallback to the agent-written faithful path with V-gate `unarmed: c2rust not found` noted.
+**What to build:** `crabify-faithful` skill (C path; other v0 source languages use the behavioural-capture faithful stage of tickets 19–26, ADR 0017); `translate c2rust <unit>` invoking a user-installed `c2rust transpile` with a generated `compile_commands.json`, placing output in the faithful crate, recording tool version and output digest; fallback to the agent-written faithful path with V-gate `unarmed: c2rust not found` noted.
 
 **Blocked by:** 09
 

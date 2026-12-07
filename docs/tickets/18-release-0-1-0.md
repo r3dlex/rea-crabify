@@ -4,7 +4,7 @@
 
 **What to build:** `crabify 0.1.0` with the full v0 pipeline; prebuilt binaries via `cargo-dist` on GitHub releases; `server.json` published to the MCP Registry (`registryType: cargo`, visible `mcp-name: io.github.r3dlex/crabify` in the crate README); switch the release to crates.io Trusted Publishing and revoke the token (Q5).
 
-**Blocked by:** 01–17
+**Blocked by:** 01–17, 19–26
 
 **Status:** blocked
 

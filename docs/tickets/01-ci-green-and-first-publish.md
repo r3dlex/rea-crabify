@@ -4,7 +4,7 @@
 
 **What to build:** The skeleton from the spec PR passes `ci.yml` on the self-hosted runner, and tag `v0.0.1` publishes `crabify` so `cargo install crabify` prints the version. No product behaviour beyond `--version`/`--help`.
 
-**Blocked by:** spec PR merged; repo `r3dlex/rea-crabify` exists; runner registered (Q6); `CARGO_REGISTRY_TOKEN` secret; `release` environment with André as reviewer
+**Blocked by:** spec PR merged; repo `r3dlex/rea-crabify` exists; runner registered (Q6, resolved: `ned-box-runner-crabify-1`); `CARGO_REGISTRY_TOKEN` secret; `release` environment with André as reviewer
 
 **Status:** ready once unblocked
 

@@ -39,7 +39,31 @@ jobs:
           fetch-depth: 0
 
       - name: Rust toolchain (from rust-toolchain.toml)
-        run: rustup show active-toolchain || rustup toolchain install
+        env:
+          RUSTUP_INIT_VERSION: "1.29.3"
+          RUSTUP_INIT_SHA256: "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+        run: |
+          set -euo pipefail
+          # ADR 0012: same-repo jobs run on whichever self-hosted Linux x64 runner is free.
+          # If that runner has no rustup, install a pinned, checksum-verified rustup-init
+          # into the runner's tool cache (never into the system).
+          if ! command -v rustup >/dev/null 2>&1; then
+            if [ -x "$HOME/.cargo/bin/rustup" ]; then
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            else
+              dir="${RUNNER_TOOL_CACHE:-$HOME/.cache}/rustup-init/${RUSTUP_INIT_VERSION}"
+              mkdir -p "$dir"
+              if [ ! -x "$dir/rustup-init" ]; then
+                curl -fsSL -o "$dir/rustup-init" "https://static.rust-lang.org/rustup/archive/${RUSTUP_INIT_VERSION}/x86_64-unknown-linux-gnu/rustup-init"
+                echo "${RUSTUP_INIT_SHA256}  $dir/rustup-init" | sha256sum -c -
+                chmod +x "$dir/rustup-init"
+              fi
+              "$dir/rustup-init" -y --no-modify-path --profile minimal --default-toolchain none
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            fi
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup show active-toolchain || rustup toolchain install
 
       - name: Install pinned scanners (checksum-verified)
         run: |

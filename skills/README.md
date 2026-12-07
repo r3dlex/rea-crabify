@@ -11,7 +11,7 @@ Planned v0 skills (spec §5 and §10):
 | `crabify-spec` | EARS requirements linked to evidence; stops for human approval | 08 |
 | `crabify-design` | crate layout, API, error model, FFI boundary | 09 |
 | `crabify-plan` | dependency- and risk-ordered units, walking skeleton first | 09 |
-| `crabify-faithful` | stage 1: c2rust or line-faithful Rust, tests first | 10 |
+| `crabify-faithful` | stage 1: c2rust (C) or the behavioural-capture faithful stage (other v0 source languages, ADR 0017), tests first | 10, 19–26 |
 | `crabify-idiomatic` | stage 2: idiomatic slices with a bounded repair loop | 11 |
 | `crabify-validate` | run gates V1–V11 and build the unit receipt | 14 |
 

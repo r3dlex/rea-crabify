@@ -13,7 +13,7 @@ Vertical slices in build order. Each ticket follows superman's format: Milestone
 | 07 | [skills and generated plugins](07-skills-and-generated-plugins.md) | M3 | 03 |
 | 08 | [spec lint and approval gate](08-spec-lint-and-approval.md) | M4 | 06, 07 |
 | 09 | [ledger and plan](09-ledger-and-plan.md) | M4 | 08 |
-| 10 | [c2rust faithful adapter](10-c2rust-faithful-adapter.md) | M5 | 09 |
+| 10 | [c2rust faithful adapter (C)](10-c2rust-faithful-adapter.md) | M5 | 09 |
 | 11 | [idiomatic slices and repair loop](11-idiomatic-slices-and-repair-loop.md) | M5 | 10 |
 | 12 | [unsafe ratchet](12-unsafe-ratchet.md) | M5 | 04 |
 | 13 | [proptest and differential fuzz](13-proptest-and-differential-fuzz.md) | M6 | 06, 09 |
@@ -21,4 +21,14 @@ Vertical slices in build order. Each ticket follows superman's format: Milestone
 | 15 | [MCP server](15-mcp-server.md) | M3 | 06, 07 |
 | 16 | [optional miri and kani](16-optional-miri-kani.md) | M6 | 14 |
 | 17 | [user manual](17-user-manual.md) | M7 | 06, 07 |
-| 18 | [release 0.1.0](18-release-0-1-0.md) | M7 | 01–17 |
+| 18 | [release 0.1.0](18-release-0-1-0.md) | M7 | 01–17, 19–26 |
+| 19 | [behavioural-capture faithful stage: TypeScript and JavaScript](19-typescript-javascript-faithful-stage.md) | M5 | 05, 06, 10 |
+| 20 | [behavioural-capture faithful stage: Python](20-python-faithful-stage.md) | M5 | 05, 06, 10 |
+| 21 | [behavioural-capture faithful stage: C++](21-cpp-faithful-stage.md) | M5 | 05, 06, 10 |
+| 22 | [behavioural-capture faithful stage: Go](22-go-faithful-stage.md) | M5 | 05, 06, 10 |
+| 23 | [behavioural-capture faithful stage: Java](23-java-faithful-stage.md) | M5 | 05, 06, 10 |
+| 24 | [behavioural-capture faithful stage: C#](24-csharp-faithful-stage.md) | M5 | 05, 06, 10 |
+| 25 | [behavioural-capture faithful stage: Ruby](25-ruby-faithful-stage.md) | M5 | 05, 06, 10 |
+| 26 | [behavioural-capture faithful stage: Shell script and PowerShell](26-shell-powershell-faithful-stage.md) | M5 | 05, 06, 10 |
+
+v0 source languages (spec §4.1, ADR 0017): C is covered by ticket 10 (c2rust); TypeScript, JavaScript, Python, C++, Go, Java, C#, Ruby, Shell script (POSIX sh and Bash) and PowerShell by tickets 19–26. Elixir and Erlang are candidates after v0 and have no ticket yet.

@@ -37,11 +37,25 @@ capture)  ledger)                                     agent)      repair loop) f
 
 See the [spec](docs/spec/spec.md) for the full pipeline, gates and receipt schema.
 
+## Inputs (v0)
+
+- **Source**, in TypeScript, JavaScript, Python, C, C++, Go, Java, C#, Ruby, Shell script
+  (POSIX sh and Bash) or PowerShell. C gets a mechanical faithful stage (c2rust); the
+  other languages use a behavioural-capture faithful stage built from golden I/O and the
+  original's own test suite ([spec §4.1](docs/spec/spec.md#41-v0-source-languages-adr-0017)).
+  Elixir and Erlang are candidates for after v0.
+- **Binaries**, through rea.
+- **Specifications** (Markdown/RFC/EARS).
+
+rea (and Node 22+) is a required runtime dependency for every input kind: crabify
+refuses to start without it and tells you to run `npx rea-agents setup`. crabify itself
+stays 100% Rust and calls rea over MCP or its CLI.
+
 ## Install (planned, v0)
 
 ```sh
 cargo install crabify --locked        # the helper binary (100% Rust)
-npx rea-agents setup                  # rea: recommended; required for binary inputs (Node 22+)
+npx rea-agents setup                  # rea + Node 22+: required for every input kind
 crabify doctor                        # checks Rust, rea, c2rust, cargo-fuzz, miri, kani, plugins
 ```
 
@@ -65,7 +79,7 @@ The full manual will live in `docs/manual/` (mdBook, ticket 17):
 2. **Installation**: crabify, rea, optional tools (c2rust, cargo-fuzz, miri, kani)
 3. **Harness setup**: Claude Code, Codex, Grok Build, Antigravity, OpenCode
 4. **Quick start**: port `examples/toy-wc` (C) end to end
-5. **Input kinds**: source, binary (via rea), specification
+5. **Input kinds**: source (v0 languages), binary (via rea), specification
 6. **The pipeline**: probe, spec, approval, design, plan, faithful, idiomatic, validate
 7. **Scenarios and capture**: writing scenarios, importing rea captures, sandboxing
 8. **Verification gates** V1–V11 and the verdict policy

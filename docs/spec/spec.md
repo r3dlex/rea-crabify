@@ -71,21 +71,26 @@ makes no network call to a model provider.**
 
 ### 3.1 rea is the evidence engine (ADR 0004)
 
-rea is the **recommended, documented default engine**:
+rea is a **required runtime dependency for every input kind** (`source`, `binary`,
+`spec`):
 
 - crabify talks to rea as an **MCP client** (`rmcp`, stdio, spawning the pinned
   `rea` / `npx -y rea-agents@<pin> mcp`) or, as a fallback, through rea's CLI as a
   subprocess. It never embeds, vendors or ports rea.
-- **Binary inputs require rea.** If rea is missing, `crabify` exits with code 3 and a
-  message that names the install command (`npx rea-agents setup`) and links the manual.
-- **Source and spec inputs work without rea.** When rea is present, crabify still uses
-  it for process capture of the original (better traces, evidence records).
+- **Every `crabify` command except `--version` and `--help` requires rea and Node 22+.**
+  Before doing any work, crabify checks that rea (in the supported range) and Node 22+
+  are present. If either is missing it exits with code 3 and a message that names the
+  install command (`npx rea-agents setup`) and links the manual. `--version` and
+  `--help` still work, so the user can identify the binary and read the hint.
+- crabify's own code stays 100% Rust; rea (a Node app) is only ever a separate process
+  reached over MCP or its CLI.
 - Each rea result crabify consumes is stored as an **evidence reference**
   (`rea` evidence id + bundle digest + rea version) and is linked from the unit receipt.
 - crabify borrows rea's *patterns* (process capture, authenticated evidence records,
   observations vs inferences vs unknowns, reconstruction obligation ledger) and
-  implements its own small Rust equivalents where it needs them offline
-  (POSIX process capture for source/spec inputs).
+  implements its own small Rust equivalents for offline scenario replay
+  (POSIX process capture for source/spec inputs). These do not replace rea and do not
+  lift the requirement above.
 - Supported rea range for v0: `>=7.0.0, <8` (tested pin recorded in `crabify doctor`).
 
 ### 3.2 Other optional external tools (ADR 0005)
@@ -103,14 +108,54 @@ All are user-installed, detected at runtime, invoked by subprocess or MCP, never
 
 | Input kind | What the user provides | rea | Spec source |
 |---|---|---|---|
-| `source` | a source tree (C first-class in v0; other languages via the agent-only path) and a way to build and run it | optional (process capture) | agent drafts EARS requirements from code + tests + captures |
+| `source` | a source tree in a v0 source language (§4.1) and a way to build and run it | **required** | agent drafts EARS requirements from code + tests + captures |
 | `binary` | an executable or library the user is entitled to analyse | **required** | agent drafts EARS from rea evidence + captures |
-| `spec` | a written specification (Markdown/RFC/EARS) and, optionally, a reference implementation | optional | the given spec, normalised to EARS and linted |
+| `spec` | a written specification (Markdown/RFC/EARS) and, optionally, a reference implementation | **required** | the given spec, normalised to EARS and linted |
 
-v0 language support: C sources get the full faithful path (c2rust). C++ and other
-source languages go through the agent-written faithful stage with the same gates.
 Binaries: ELF and Mach-O on Linux/macOS (whatever rea supports there). Windows hosts
 are out of scope for v0 (rea process capture is POSIX-only too).
+
+### 4.1 v0 source languages (ADR 0017)
+
+André decided the v0 source languages on 2026-12-07: **TypeScript, JavaScript, Python,
+C, C++, Go, Java, C#, Ruby, Shell script (POSIX sh and Bash) and PowerShell**, plus
+**binaries** via rea. **Elixir and Erlang** are candidates for after v0.
+
+All languages share the pipeline (§5) and the gates (§8). They differ only in stage 1,
+the faithful stage:
+
+| Source language | Stage 1 (faithful) | Differential oracle | Ticket |
+|---|---|---|---|
+| C | mechanical: `c2rust transpile` (optional, user-installed); else agent-written faithful Rust | the C program (subprocess or FFI) | 10 |
+| C++ | behavioural-capture faithful stage; c2rust does not support C++. Candidate optional tool: Cpp2Rust (MIT), user-installed, not adopted for v0 | the C++ program | 21 |
+| TypeScript, JavaScript | behavioural-capture faithful stage (shared strategy) | the original under `node` | 19 |
+| Python | behavioural-capture faithful stage | the original under `python` | 20 |
+| Go | behavioural-capture faithful stage | the Go binary or `go test` | 22 |
+| Java | behavioural-capture faithful stage | the JVM | 23 |
+| C# | behavioural-capture faithful stage | the original under `dotnet` | 24 |
+| Ruby | behavioural-capture faithful stage | the original under `ruby` | 25 |
+| Shell script (POSIX sh, Bash), PowerShell | behavioural-capture faithful stage at script level (shared strategy); each scenario records its interpreter (`sh`, `bash`, `pwsh`) | the script under that interpreter | 26 |
+| Binary (any language) | no source to translate: the agent rebuilds from rea's evidence and captures | the binary, through rea capture and subprocess replay | 05, 06 |
+
+**Behavioural-capture faithful stage.** For every v0 source language other than C, v0
+does not require or bundle a mechanical source-to-Rust transpiler. Stage 1 builds a
+behavioural baseline instead:
+
+1. **Golden I/O:** run the original on scenarios and record argv, environment
+   (allowlist), stdin, files, exit code, stdout and stderr (§6, ticket 05).
+2. **Test-suite capture:** run the original project's own test suite with its native
+   runner (for example `node --test`/Jest/Vitest, `pytest`, `go test`, JUnit,
+   `dotnet test`, RSpec/minitest, bats, Pester) and turn the observable outcomes into
+   characterisation scenarios; assertions that cannot be observed from outside become
+   requirements with evidence, not replay scenarios.
+3. **Faithful Rust, tests first:** the recorded scenarios and characterisation tests go
+   red before code; the agent writes Rust that passes them. This is the faithful unit:
+   faithful to observed behaviour, not necessarily line-by-line. Its unsafe count is
+   the ratchet baseline.
+4. **Idiomatic slices** then refactor it under the same tests (§5.1).
+
+The original's language toolchain is user-installed and optional. If it is missing, the
+original cannot be run, so V4 and V6 are `unarmed` with the reason, never `pass`.
 
 ## 5. Pipeline
 
@@ -133,7 +178,7 @@ probe ──► spec ──► [APPROVAL] ──► design ──► plan ──
 | — | **human approval** | A named human approves the spec at an exact hash | `crabify approve` | approval record matches the current spec hash (ADR 0010) |
 | 3 | `crabify-design` | Choose crate layout, public API, error model, FFI boundary (strangler) | `crabify ledger` | design doc links every requirement to a planned item |
 | 4 | `crabify-plan` | Split into **units** (a module/function group with a stable interface), dependency-ordered, risk-ordered; walking skeleton first | `crabify plan` | unit graph acyclic; every requirement owned by ≥1 unit |
-| 5 | `crabify-faithful` | Stage 1: faithful Rust per unit. C: `c2rust transpile` when available; else agent-written line-faithful Rust. Tests first: unit's scenarios + generated characterisation tests go red before code | `crabify translate c2rust`, `crabify compare` | unit compiles; differential replay equal; unsafe count recorded as the ratchet baseline |
+| 5 | `crabify-faithful` | Stage 1: faithful Rust per unit. C: `c2rust transpile` when available; else agent-written line-faithful Rust. Other v0 source languages: behavioural-capture faithful stage (§4.1). Tests first: unit's scenarios + generated characterisation tests go red before code | `crabify translate c2rust`, `crabify compare` | unit compiles; differential replay equal; unsafe count recorded as the ratchet baseline |
 | 6 | `crabify-idiomatic` | Stage 2: idiomatic slices on top of the faithful unit (ownership, `Result`, iterators, no raw pointers), one slice at a time, with a bounded repair loop (compiler → tests → clippy → discrepancy → unsafe feedback) | `crabify compare`, `crabify ratchet`, `crabify fuzz` | after each slice: compiles, clippy `-D warnings`, differential equal, unsafe count ≤ previous |
 | 7 | `crabify-validate` | Full verification of the unit: replay all scenarios, proptest, differential fuzz against the original, optional miri/kani, parity/traceability | `crabify compare`, `crabify fuzz`, `crabify parity`, `crabify ratchet` | §8 verdict policy |
 | 8 | (helper) | Write and sign off the unit receipt | `crabify receipt build/verify` | receipt validates against `crabify.unit-receipt/1` |
@@ -169,7 +214,7 @@ Created by `crabify init` in the target workspace (not in the crabify repo):
 
 ```
 .crabify/
-  config.toml            # input kind, original command, engines, ceilings, gate policy
+  config.toml            # input kind, source language (§4.1), original command, engines, ceilings, gate policy
   state.json             # current phase per unit; written only by crabify
   authorisation.toml     # basis for lawful analysis (§12.3), licence of the input
   evidence/              # evidence refs: rea ids + digests, crabify captures
@@ -271,7 +316,7 @@ One skills source (`skills/`) and one manifest config (`plugins.toml`) feed
 | MCP Registry | `server.json` with `registryType: "cargo"`, identifier `crabify`; crate README carries a visible `mcp-name: io.github.r3dlex/crabify` line | stdio |
 
 Install story for every harness: `cargo install crabify --locked` (or a prebuilt binary
-from the GitHub release), `npx rea-agents setup` (recommended; required for binaries),
+from the GitHub release), `npx rea-agents setup` (required: rea and Node 22+ for every input kind, §3.1),
 then the harness's plugin install command. `crabify doctor` checks all three.
 
 Skills follow the Agent Skills spec (name = directory, description ≤ 1024 chars,
@@ -380,7 +425,7 @@ in this repo.
 | **M2 tracer bullet** | init + doctor + rea detection + capture + compare + receipt, end to end on a toy C program ported by hand | 02–06 |
 | **M3 harnesses** | orchestrator + probe/spec skills, generated plugins for all five harnesses, MCP server | 07, 15 |
 | **M4 governed spec** | EARS lint, ledger, human approval gate, plan | 08, 09 |
-| **M5 two stages** | c2rust faithful adapter, idiomatic slice loop with ceilings, unsafe ratchet | 10–12 |
+| **M5 two stages** | c2rust faithful adapter, behavioural-capture faithful stage per v0 source language, idiomatic slice loop with ceilings, unsafe ratchet | 10–12, 19–26 |
 | **M6 real verification** | proptest generation, differential fuzz, parity gate, optional miri/kani | 13, 14, 16 |
 | **M7 0.1.0** | user manual (mdBook), worked examples, MCP Registry entry, release 0.1.0 | 17, 18 |
 
@@ -390,12 +435,15 @@ in this repo.
 - A built-in decompiler, emulator or disassembler UI.
 - Calling model APIs directly; hosting; telemetry.
 - Windows hosts; C++ via c2rust; whole-product "one click" conversion without review.
+- Elixir and Erlang sources (candidates after v0, §4.1).
 - An OpenCode JS plugin (skills + MCP config instead).
 
 ## 18. Open questions for André
 
-1. **rea as a hard requirement?** v0 drafts rea as recommended default, required only for
-   binaries (ADR 0004). Should it be required for every input kind?
+1. **rea as a hard requirement?** **Resolved 2026-12-07 (relayed through another agent;
+   André to confirm in this PR review):** rea is required at runtime for every input
+   kind; crabify refuses to start without rea and Node 22+ and points to
+   `npx rea-agents setup` (§3.1, ADR 0004).
 2. **"Fully Rust" and dev tooling:** the shipped crate is 100% Rust. Archgate rules
    (`.rules.ts`) and superman are TypeScript/Deno *development* tools, not shipped.
    Acceptable, or should the rules be re-expressed as `cargo xtask check-rules`?
@@ -404,13 +452,15 @@ in this repo.
    attribution? Draft: no contact; attribution only.
 5. **Trusted Publishing:** move to crates.io OIDC after the first token-based publish and
    revoke `CARGO_REGISTRY_TOKEN`? Draft: yes.
-6. **Self-hosted runner:** register a new repo-scoped runner for `r3dlex/rea-crabify` on the
-   box (the existing `ned-box-runner-1` is scoped to `personal-vault`), or move to an
-   org-level runner group? Fork PRs always go to hosted runners.
+6. **Self-hosted runner:** **Resolved 2026-12-07:** André approved a dedicated
+   repo-scoped runner registration for `r3dlex/rea-crabify` on the box
+   (`ned-box-runner-crabify-1`, next to `ned-box-runner-1`). Fork PRs always go to
+   hosted runners.
 7. **First published version:** `0.0.1` right after the spec PR merges (claims the name,
    only `--version`), or wait for M2's tracer bullet as `0.1.0-alpha.1`?
-8. **Source languages beyond C in v0:** agent-only faithful path for C++/Go/Python/etc., or
-   restrict v0 to C sources, binaries and specs?
+8. **Source languages beyond C in v0:** **Resolved 2026-12-07:** TypeScript, JavaScript,
+   Python, C, C++, Go, Java, C#, Ruby, Shell script (POSIX sh and Bash) and PowerShell,
+   plus binaries via rea; Elixir and Erlang are candidates after v0 (§4.1, ADR 0017).
 9. **Superman adoption:** run `superman init` in this repo once superman supports Rust
    (its ticket 17 Rust provider is still blocked), or use only superman's flow by hand?
 
