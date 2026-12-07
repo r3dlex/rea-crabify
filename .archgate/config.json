@@ -1,0 +1,5 @@
+{
+  "domains": { "crabify": "CRB" },
+  "baseBranch": "origin/main",
+  "strict": true
+}
