@@ -13,4 +13,4 @@
 - [ ] Red first: `init --kind source <dir> --language typescript` or `--language javascript` records the language in `config.toml`; an unknown language is rejected with exit 2 and lists the v0 languages.
 - [ ] Red first: test-suite capture on the fixture turns each passing original test's observable outcome into a characterisation scenario, and a faithful Rust candidate that differs on one of them fails V4 with the diff.
 - [ ] Red first: with the original's toolchain missing (fake probe), V4 and V6 are `unarmed` with the reason `original toolchain not found`, never `pass`.
-- [ ] The faithful unit's receipt records `strategy: agent`, the source language and the characterisation scenario count, and its unsafe count is the ratchet baseline.
+- [ ] The faithful unit's receipt records `strategy: agent` and the characterisation scenario count (the source language lives in `.crabify/config.toml`), and its unsafe count is the ratchet baseline.
