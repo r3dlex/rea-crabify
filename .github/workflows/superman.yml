@@ -1,0 +1,96 @@
+name: superman
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+permissions:
+  contents: read
+env:
+  ARCHGATE_TELEMETRY: "0"
+jobs:
+  gates:
+    name: ${{ matrix.check }}
+    if: github.event_name != 'schedule'
+    timeout-minutes: 30
+    env:
+      HEAD_REF: ${{ github.head_ref || github.ref_name }}
+      SUPERMAN_LEG: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: "gates (macos-arm64)"
+            runnerGroup: "default"
+            runsOn: ["self-hosted","macOS","ARM64","r3dlex-org"]
+            platform: "macos-arm64"
+          - check: "gates (linux-x64)"
+            runnerGroup: "default"
+            runsOn: ["self-hosted","Linux","X64","r3dlex-org"]
+            platform: "linux-x64"
+          - check: "gates (linux-arm64)"
+            runnerGroup: "default"
+            runsOn: ["self-hosted","Linux","ARM64","r3dlex-linux-arm64"]
+            platform: "linux-arm64"
+    runs-on:
+      group: ${{ matrix.runnerGroup }}
+      labels: ${{ matrix.runsOn }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: exec superman doctor
+      - run: exec superman gate ci --affected --receipt .superman-ci/gates.json
+        if: github.event_name == 'pull_request'
+      - run: exec superman gate ci --receipt .superman-ci/gates.json
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: superman-receipt-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}-${{ matrix.platform }}
+          path: .superman-ci/gates.json
+          include-hidden-files: true
+          if-no-files-found: warn
+  nightly:
+    name: nightly (${{ matrix.check }})
+    if: github.event_name == 'schedule'
+    timeout-minutes: 120
+    env:
+      HEAD_REF: ${{ github.head_ref || github.ref_name }}
+      SUPERMAN_LEG: ${{ matrix.platform }}
+      SUPERMAN_NIGHTLY_UNCACHED: "true"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: "gates (macos-arm64)"
+            runnerGroup: "default"
+            runsOn: ["self-hosted","macOS","ARM64","r3dlex-org"]
+            platform: "macos-arm64"
+          - check: "gates (linux-x64)"
+            runnerGroup: "default"
+            runsOn: ["self-hosted","Linux","X64","r3dlex-org"]
+            platform: "linux-x64"
+          - check: "gates (linux-arm64)"
+            runnerGroup: "default"
+            runsOn: ["self-hosted","Linux","ARM64","r3dlex-linux-arm64"]
+            platform: "linux-arm64"
+    runs-on:
+      group: ${{ matrix.runnerGroup }}
+      labels: ${{ matrix.runsOn }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: exec superman doctor
+      - run: exec superman gate nightly --receipt .superman-ci/nightly.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: superman-receipt-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}-nightly-${{ matrix.platform }}
+          path: .superman-ci/nightly.json
+          include-hidden-files: true
+          if-no-files-found: warn
