@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in crabify does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not report security issues here; see SECURITY.md."
+  - type: input
+    id: version
+    attributes: { label: "crabify version (`crabify --version`)" }
+    validations: { required: true }
+  - type: input
+    id: harness
+    attributes: { label: "Harness and version (Claude Code, Codex, Antigravity, OpenCode, Grok Build, none)" }
+  - type: textarea
+    id: doctor
+    attributes: { label: "`crabify doctor --json` output", render: json }
+  - type: textarea
+    id: repro
+    attributes: { label: "Steps to reproduce" }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "Expected vs actual behaviour" }
+    validations: { required: true }
+  - type: checkboxes
+    id: lawful
+    attributes:
+      label: Lawful use
+      options:
+        - label: The target in this report is software I have the right to analyse (DISCLAIMER.md).
+          required: true
