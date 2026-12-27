@@ -1,0 +1,267 @@
+{
+  "$schema": "file:./schema/config.v1.json",
+  "version": 1,
+  "forge": {
+    "kind": "github",
+    "repo": "r3dlex/rea-crabify",
+    "baseBranch": "main",
+    "requiredChecks": [
+      {
+        "workflow": ".github/workflows/superman.yml",
+        "job": "gates (macos-arm64)",
+        "app": "github-actions"
+      },
+      {
+        "workflow": ".github/workflows/superman.yml",
+        "job": "gates (linux-x64)",
+        "app": "github-actions"
+      },
+      {
+        "workflow": ".github/workflows/superman.yml",
+        "job": "gates (linux-arm64)",
+        "app": "github-actions"
+      }
+    ]
+  },
+  "identity": {
+    "approvers": [
+      "br4vesirrobin"
+    ],
+    "agent": {
+      "mode": "app",
+      "app": {
+        "appId": 5526100,
+        "slug": "r3dlex-superman-bot",
+        "botLogin": "r3dlex-superman-bot[bot]",
+        "installationOwner": "r3dlex",
+        "repos": [
+          "r3dlex/ai-tool-workspace",
+          "r3dlex/rea-crabify",
+          "r3dlex/superman"
+        ]
+      }
+    }
+  },
+  "paths": {
+    "whyAdrs": "docs/adr",
+    "glossary": "GLOSSARY.md",
+    "rules": ".archgate/adrs",
+    "tests": [
+      "crates/*/tests/*.rs"
+    ],
+    "testSupport": [
+      "crates/**"
+    ],
+    "protected": [
+      ".archgate/**",
+      "docs/adr/**",
+      ".claude/settings.json",
+      "superman.lock.json",
+      "superman.*.json",
+      ".github/workflows/**",
+      ".github/hooks/**",
+      "CODEOWNERS",
+      ".superman/**",
+      ".superman/vault/vault.json",
+      ".superman/vault/raw/**",
+      "biome.json",
+      "biome.jsonc",
+      "lefthook*",
+      ".lefthook*",
+      ".config/lefthook*",
+      ".config/lefthook/**",
+      ".npmrc",
+      "**/.pnpmfile.*",
+      "pnpm-workspace.yaml",
+      "pnpm-lock.yaml",
+      "**/.gitignore",
+      ".mcp.json",
+      ".codex/config.toml",
+      "opencode.json",
+      "opencode.jsonc",
+      "**/tsconfig*.json",
+      "**/vitest.config.*",
+      "**/stryker.config.*",
+      "**/knip.json",
+      "**/knip.jsonc",
+      "**/.jscpd.json",
+      "**/deno.json",
+      "**/deno.jsonc",
+      "**/deno.lock",
+      "**/import_map*.json",
+      ".deno-version",
+      ".claude-plugin/**",
+      ".codex-plugin/**",
+      ".agents/plugins/**",
+      "schema/**",
+      "deny.toml",
+      "docs/spec/**",
+      ".github/**"
+    ],
+    "protectedFields": [
+      {
+        "file": "package.json",
+        "pointers": [
+          "/packageManager",
+          "/engines/node",
+          "/engines/deno",
+          "/bin",
+          "/main",
+          "/exports",
+          "/imports",
+          "/files",
+          "/pnpm",
+          "/overrides",
+          "/resolutions",
+          "/knip",
+          "/scripts/coverage",
+          "/scripts/preinstall",
+          "/scripts/install",
+          "/scripts/postinstall",
+          "/scripts/preprepare",
+          "/scripts/prepare",
+          "/scripts/postprepare",
+          "/scripts/prepublish",
+          "/scripts/prepublishOnly",
+          "/scripts/publish",
+          "/scripts/postpublish",
+          "/scripts/prepack",
+          "/scripts/postpack",
+          "/scripts/dependencies",
+          "/dependencies/archgate",
+          "/dependencies/tsrs",
+          "/dependencies/typescript",
+          "/dependencies/@biomejs~1biome",
+          "/dependencies/vitest",
+          "/dependencies/c8",
+          "/dependencies/@vitest~1coverage-v8",
+          "/dependencies/knip",
+          "/dependencies/jscpd",
+          "/dependencies/@stryker-mutator~1core",
+          "/dependencies/@stryker-mutator~1vitest-runner",
+          "/dependencies/lefthook",
+          "/dependencies/@types~1node",
+          "/devDependencies/archgate",
+          "/devDependencies/tsrs",
+          "/devDependencies/typescript",
+          "/devDependencies/@biomejs~1biome",
+          "/devDependencies/vitest",
+          "/devDependencies/c8",
+          "/devDependencies/@vitest~1coverage-v8",
+          "/devDependencies/knip",
+          "/devDependencies/jscpd",
+          "/devDependencies/@stryker-mutator~1core",
+          "/devDependencies/@stryker-mutator~1vitest-runner",
+          "/devDependencies/lefthook",
+          "/devDependencies/@types~1node",
+          "/optionalDependencies/archgate",
+          "/optionalDependencies/tsrs",
+          "/optionalDependencies/typescript",
+          "/optionalDependencies/@biomejs~1biome",
+          "/optionalDependencies/vitest",
+          "/optionalDependencies/c8",
+          "/optionalDependencies/@vitest~1coverage-v8",
+          "/optionalDependencies/knip",
+          "/optionalDependencies/jscpd",
+          "/optionalDependencies/@stryker-mutator~1core",
+          "/optionalDependencies/@stryker-mutator~1vitest-runner",
+          "/optionalDependencies/lefthook",
+          "/optionalDependencies/@types~1node",
+          "/peerDependencies/archgate",
+          "/peerDependencies/tsrs",
+          "/peerDependencies/typescript",
+          "/peerDependencies/@biomejs~1biome",
+          "/peerDependencies/vitest",
+          "/peerDependencies/c8",
+          "/peerDependencies/@vitest~1coverage-v8",
+          "/peerDependencies/knip",
+          "/peerDependencies/jscpd",
+          "/peerDependencies/@stryker-mutator~1core",
+          "/peerDependencies/@stryker-mutator~1vitest-runner",
+          "/peerDependencies/lefthook",
+          "/peerDependencies/@types~1node"
+        ]
+      }
+    ]
+  },
+  "gates": {
+    "typecheck": [
+      "cargo",
+      "check",
+      "--workspace",
+      "--all-targets"
+    ],
+    "lint": [
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "test": [
+      "cargo",
+      "test",
+      "--workspace"
+    ],
+    "knip": {
+      "enabled": false
+    },
+    "jscpd": {
+      "enabled": true,
+      "minTokens": 50
+    },
+    "archgate": {
+      "strict": true
+    },
+    "comments": {
+      "enabled": true,
+      "sources": {
+        "typescript": {
+          "kind": "builtin"
+        },
+        "javascript": {
+          "kind": "builtin"
+        },
+        "yaml": {
+          "kind": "builtin"
+        },
+        "json": {
+          "kind": "builtin"
+        }
+      }
+    }
+  },
+  "affected": {
+    "enabled": false,
+    "providers": [
+      "rust"
+    ],
+    "typecheck": {
+      "mode": "verified-projects"
+    },
+    "global": [],
+    "links": [],
+    "globs": [],
+    "ignore": [
+      "docs/**",
+      ".scratch/**"
+    ],
+    "forceFull": [],
+    "missWindowPrs": 50,
+    "missResetAt": null,
+    "safetyLedgerMaxAgeHours": 48,
+    "cache": {
+      "local": false,
+      "actions": false,
+      "resetAt": null,
+      "remote": {
+        "url": null,
+        "bucketPrefix": "superman",
+        "publicKey": null
+      }
+    },
+    "deploy": {}
+  }
+}
