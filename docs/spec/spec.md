@@ -2,7 +2,7 @@
 
 - **Status:** draft for the first spec PR (branch `spec/crabify-v0`)
 - **Repo:** `r3dlex/rea-crabify` · **crate and binary:** `crabify` · **licence:** MIT
-- **Owner and only merger:** André Burgstahler (r3dlex)
+- **Owner:** André Burgstahler (r3dlex) · **Merges:** André, or an agent acting as the review identity under `docs/agents/review-identity.md`
 - **Date:** 2026-12-07 (Europe/Berlin)
 
 > One-line pitch: *crabify turns working software, source or specs into idiomatic Rust, and proves it still behaves the same.*

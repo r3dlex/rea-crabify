@@ -7,7 +7,7 @@
 - Never edit `plugins/` by hand; run `cargo xtask plugins` (ADR 0007).
 - Spec, ADRs, `.archgate/`, `.github/` and `deny.toml` change only in spec PRs.
 - Before pushing: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`.
-- Never push to `main`, never force-push, never approve or merge. Only the maintainer merges.
+- Never push to `main`, never force-push. Only André or an agent acting as the review identity approves and merges, under the conditions in `docs/agents/review-identity.md`; a PR that changes who approves or merges waits for André.
 
 <!-- superman:start -->
 ## Superman
