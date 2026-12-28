@@ -29,9 +29,7 @@ right now are reviews of the [spec](docs/spec/spec.md), [ADRs](docs/adr/) and
    cargo deny check
    ```
 5. Open a draft PR using the template. CI must be green. The maintainer (@r3dlex) reviews and
-   merges, or an agent acting as the review identity approves and merges once independent code
-   review and fix loops are complete and every finding is addressed or fixed
-   (`docs/agents/review-identity.md`).
+   merges; bots never approve or merge.
 
 ## Commit style
 
