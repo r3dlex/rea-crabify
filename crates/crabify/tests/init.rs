@@ -1,3 +1,5 @@
+//! In-process tests for `crabify init` and the CLI frame.
+
 use std::fs;
 
 #[test]
