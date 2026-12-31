@@ -1,0 +1,893 @@
+{
+  "$defs": {
+    "Approval": {
+      "additionalProperties": false,
+      "description": "Human approval of the exact specification hash.",
+      "properties": {
+        "at": {
+          "description": "RFC 3339 timestamp with offset.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+          "type": "string"
+        },
+        "by": {
+          "description": "Named human who approved the spec.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "statement": {
+          "description": "Approval statement.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "by",
+        "at",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "Authorisation": {
+      "additionalProperties": false,
+      "description": "Authorisation basis and statement.",
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/Basis",
+          "description": "Lawful-use basis."
+        },
+        "recorded_by": {
+          "description": "Who or what recorded the authorisation.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "statement": {
+          "description": "Human statement of the basis.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "statement",
+        "recorded_by"
+      ],
+      "type": "object"
+    },
+    "Basis": {
+      "description": "Lawful-use basis recorded for the input.",
+      "oneOf": [
+        {
+          "const": "own-code",
+          "description": "The user's own code.",
+          "type": "string"
+        },
+        {
+          "const": "licensed",
+          "description": "Licensed input.",
+          "type": "string"
+        },
+        {
+          "const": "open-source",
+          "description": "Open-source input under its licence.",
+          "type": "string"
+        },
+        {
+          "const": "interoperability",
+          "description": "Interoperability analysis.",
+          "type": "string"
+        },
+        {
+          "const": "research",
+          "description": "Research use.",
+          "type": "string"
+        },
+        {
+          "const": "other",
+          "description": "Another lawful basis.",
+          "type": "string"
+        }
+      ]
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "Reference to evidence used by the unit.",
+      "properties": {
+        "digest": {
+          "description": "Sha256 digest of the evidence bundle.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "id": {
+          "description": "rea evidence id, scenario id or spec section id.",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/EvidenceSource",
+          "description": "Evidence source."
+        },
+        "tool": {
+          "description": "Tool that produced the evidence.",
+          "type": "string"
+        },
+        "tool_version": {
+          "description": "Tool version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "id",
+        "digest",
+        "tool",
+        "tool_version"
+      ],
+      "type": "object"
+    },
+    "EvidenceSource": {
+      "description": "Source of an evidence reference.",
+      "oneOf": [
+        {
+          "const": "rea",
+          "description": "Evidence fetched from rea.",
+          "type": "string"
+        },
+        {
+          "const": "crabify-capture",
+          "description": "Scenario captured by crabify.",
+          "type": "string"
+        },
+        {
+          "const": "spec",
+          "description": "Requirement or section in the approved spec.",
+          "type": "string"
+        }
+      ]
+    },
+    "Ffi": {
+      "additionalProperties": false,
+      "description": "Optional FFI strangler record.",
+      "properties": {
+        "swapped": {
+          "description": "Whether any unit was swapped through the FFI boundary.",
+          "type": "boolean"
+        },
+        "symbols": {
+          "description": "Optional swapped symbols.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "swapped"
+      ],
+      "type": "object"
+    },
+    "Fuzz": {
+      "additionalProperties": false,
+      "description": "Differential fuzz summary.",
+      "properties": {
+        "corpus_digest": {
+          "description": "Optional corpus digest.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "divergences": {
+          "description": "Observed divergences.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "duration_s": {
+          "description": "Duration in seconds.",
+          "format": "double",
+          "type": "number"
+        },
+        "engine": {
+          "$ref": "#/$defs/FuzzEngine",
+          "description": "Fuzz engine."
+        },
+        "iterations": {
+          "description": "Number of iterations.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "engine",
+        "iterations",
+        "duration_s",
+        "divergences"
+      ],
+      "type": "object"
+    },
+    "FuzzEngine": {
+      "description": "Fuzz engine used for a differential fuzz run.",
+      "oneOf": [
+        {
+          "const": "libfuzzer",
+          "description": "`cargo-fuzz` / libFuzzer.",
+          "type": "string"
+        },
+        {
+          "const": "afl",
+          "description": "AFL.",
+          "type": "string"
+        },
+        {
+          "const": "bolero",
+          "description": "Bolero.",
+          "type": "string"
+        }
+      ]
+    },
+    "Gate": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unarmed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ],
+      "description": "One verification gate result.",
+      "properties": {
+        "details": {
+          "additionalProperties": true,
+          "description": "Optional structured details.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "durationMs": {
+          "description": "Optional duration in milliseconds.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "gate": {
+          "description": "Gate id, for example `V4 differential-replay`.",
+          "pattern": "^V\\d+ [a-z-]+$",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Required explanation for `n/a` or `unarmed`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/GateStatus",
+          "description": "Gate status."
+        }
+      },
+      "required": [
+        "gate",
+        "status"
+      ],
+      "type": "object"
+    },
+    "GateStatus": {
+      "description": "Status of one verification gate.",
+      "oneOf": [
+        {
+          "const": "pass",
+          "description": "The gate ran and passed.",
+          "type": "string"
+        },
+        {
+          "const": "fail",
+          "description": "The gate ran and failed.",
+          "type": "string"
+        },
+        {
+          "const": "n/a",
+          "description": "The gate does not apply.",
+          "type": "string"
+        },
+        {
+          "const": "unarmed",
+          "description": "The gate could not run because a tool was missing.",
+          "type": "string"
+        }
+      ]
+    },
+    "Harness": {
+      "description": "Harness that executed an agent translation stage.",
+      "oneOf": [
+        {
+          "const": "claude-code",
+          "description": "Claude Code.",
+          "type": "string"
+        },
+        {
+          "const": "codex",
+          "description": "Codex.",
+          "type": "string"
+        },
+        {
+          "const": "antigravity",
+          "description": "Antigravity.",
+          "type": "string"
+        },
+        {
+          "const": "opencode",
+          "description": "OpenCode.",
+          "type": "string"
+        },
+        {
+          "const": "grok-build",
+          "description": "Grok Build.",
+          "type": "string"
+        },
+        {
+          "const": "other",
+          "description": "Another harness.",
+          "type": "string"
+        }
+      ]
+    },
+    "InputKind": {
+      "description": "Original input kind recorded on a receipt.",
+      "oneOf": [
+        {
+          "const": "source",
+          "description": "Source tree input.",
+          "type": "string"
+        },
+        {
+          "const": "binary",
+          "description": "Executable or library input.",
+          "type": "string"
+        },
+        {
+          "const": "spec",
+          "description": "Written specification input.",
+          "type": "string"
+        }
+      ]
+    },
+    "Original": {
+      "additionalProperties": false,
+      "description": "Original input identity.",
+      "properties": {
+        "build_cmd": {
+          "description": "Optional build command.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/InputKind",
+          "description": "Input kind."
+        },
+        "licence": {
+          "description": "SPDX expression or `unknown`.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Input path relative to the project or absolute.",
+          "type": "string"
+        },
+        "run_cmd": {
+          "description": "Optional run command.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "description": "Sha256 of the input.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path",
+        "sha256",
+        "licence"
+      ],
+      "type": "object"
+    },
+    "Proptest": {
+      "additionalProperties": false,
+      "description": "Property-test summary.",
+      "properties": {
+        "cases": {
+          "description": "Number of generated cases.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "seed": {
+          "description": "Recorded random seed.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cases",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "RustUnit": {
+      "additionalProperties": false,
+      "description": "Rust unit identity and digest.",
+      "properties": {
+        "crate": {
+          "description": "Crate name.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "Sha256 of the unit's Rust sources.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "toolchain": {
+          "description": "Toolchain identifier.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Crate version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "crate",
+        "version",
+        "digest",
+        "toolchain"
+      ],
+      "type": "object"
+    },
+    "Sandbox": {
+      "description": "Sandbox mode used for capture and replay.",
+      "oneOf": [
+        {
+          "const": "namespaced",
+          "description": "Network and process namespaces were available.",
+          "type": "string"
+        },
+        {
+          "const": "degraded",
+          "description": "Only degraded sandboxing was available.",
+          "type": "string"
+        },
+        {
+          "const": "rlimits-only",
+          "description": "Only resource limits were available.",
+          "type": "string"
+        }
+      ]
+    },
+    "Scenarios": {
+      "additionalProperties": false,
+      "description": "Scenario replay counts.",
+      "properties": {
+        "passed": {
+          "description": "Scenarios whose replay matched.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "Total recorded scenarios.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "passed"
+      ],
+      "type": "object"
+    },
+    "Spec": {
+      "additionalProperties": false,
+      "description": "Approved specification identity and approval.",
+      "properties": {
+        "approval": {
+          "$ref": "#/$defs/Approval",
+          "description": "Human approval record."
+        },
+        "sha256": {
+          "description": "Sha256 of the approved requirements file.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256",
+        "approval"
+      ],
+      "type": "object"
+    },
+    "Stage": {
+      "additionalProperties": false,
+      "description": "One translation stage.",
+      "properties": {
+        "harness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Harness"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional harness identifier."
+        },
+        "model": {
+          "description": "Optional model identifier.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_sha256": {
+          "description": "Sha256 of the stage output.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/StageName",
+          "description": "Stage name."
+        },
+        "strategy": {
+          "$ref": "#/$defs/Strategy",
+          "description": "Translation strategy."
+        },
+        "tool": {
+          "description": "Tool that performed the stage.",
+          "type": "string"
+        },
+        "tool_version": {
+          "description": "Tool version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "strategy",
+        "tool",
+        "tool_version",
+        "output_sha256"
+      ],
+      "type": "object"
+    },
+    "StageName": {
+      "description": "Translation stage that produced the receipt's Rust code.",
+      "oneOf": [
+        {
+          "const": "faithful",
+          "description": "Faithful stage.",
+          "type": "string"
+        },
+        {
+          "const": "idiomatic",
+          "description": "Idiomatic stage.",
+          "type": "string"
+        }
+      ]
+    },
+    "Strategy": {
+      "description": "Strategy used by a translation stage.",
+      "oneOf": [
+        {
+          "const": "c2rust",
+          "description": "`c2rust` transpilation.",
+          "type": "string"
+        },
+        {
+          "const": "agent",
+          "description": "Agent-written Rust.",
+          "type": "string"
+        },
+        {
+          "const": "spec-driven",
+          "description": "Rust driven by the approved specification.",
+          "type": "string"
+        }
+      ]
+    },
+    "Superman": {
+      "additionalProperties": false,
+      "description": "Optional superman receipt reference.",
+      "properties": {
+        "pr": {
+          "description": "Optional pull-request reference.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receipt_sha256": {
+          "description": "Sha256 of the superman PR receipt.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "receipt_sha256"
+      ],
+      "type": "object"
+    },
+    "Translation": {
+      "additionalProperties": false,
+      "description": "Translation history for a unit.",
+      "properties": {
+        "stages": {
+          "description": "One or more translation stages.",
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "stages"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Unit identity and approved requirements.",
+      "properties": {
+        "id": {
+          "description": "Stable unit identifier.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "requirements": {
+          "description": "Approved requirement ids owned by the unit.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "title": {
+          "description": "Human-readable unit title.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "requirements"
+      ],
+      "type": "object"
+    },
+    "UnsafeCounts": {
+      "additionalProperties": false,
+      "description": "Unsafe code counts.",
+      "properties": {
+        "baseline": {
+          "description": "Baseline unsafe count.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "current": {
+          "description": "Current unsafe count.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "baseline",
+        "current"
+      ],
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Final verdict recorded on a receipt.",
+      "oneOf": [
+        {
+          "const": "pass",
+          "description": "All required gates passed.",
+          "type": "string"
+        },
+        {
+          "const": "fail",
+          "description": "A gate failed or a required gate was unarmed.",
+          "type": "string"
+        }
+      ]
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "description": "Verification summary for a unit.",
+      "properties": {
+        "fuzz": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fuzz"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional fuzz summary."
+        },
+        "proptest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proptest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional property-test summary."
+        },
+        "sandbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sandbox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional sandbox mode."
+        },
+        "scenarios": {
+          "$ref": "#/$defs/Scenarios",
+          "description": "Scenario replay counts."
+        },
+        "unsafe": {
+          "$ref": "#/$defs/UnsafeCounts",
+          "description": "Unsafe code counts."
+        }
+      },
+      "required": [
+        "scenarios",
+        "unsafe"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/r3dlex/rea-crabify/schemas/unit-receipt.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One receipt per converted unit. Generated from the Rust types; must match docs/spec/unit-receipt.v1.schema.json.",
+  "properties": {
+    "authorisation": {
+      "$ref": "#/$defs/Authorisation",
+      "description": "Lawful-use authorisation."
+    },
+    "createdAt": {
+      "description": "RFC 3339 creation timestamp with offset.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "type": "string"
+    },
+    "evidence": {
+      "description": "Evidence references.",
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "type": "array"
+    },
+    "ffi": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ffi"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional FFI record."
+    },
+    "gates": {
+      "description": "Gate results.",
+      "items": {
+        "$ref": "#/$defs/Gate"
+      },
+      "type": "array"
+    },
+    "limitations": {
+      "description": "What was not tested.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "original": {
+      "$ref": "#/$defs/Original",
+      "description": "Original input identity."
+    },
+    "previous": {
+      "description": "Optional sha256 of the previous receipt.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rust": {
+      "$ref": "#/$defs/RustUnit",
+      "description": "Rust unit identity."
+    },
+    "schema": {
+      "const": "crabify.unit-receipt/1",
+      "description": "Schema identifier; must be `crabify.unit-receipt/1`.",
+      "type": "string"
+    },
+    "spec": {
+      "$ref": "#/$defs/Spec",
+      "description": "Approved specification."
+    },
+    "superman": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Superman"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional superman receipt link."
+    },
+    "translation": {
+      "$ref": "#/$defs/Translation",
+      "description": "Translation history."
+    },
+    "unit": {
+      "$ref": "#/$defs/Unit",
+      "description": "Unit identity."
+    },
+    "verdict": {
+      "$ref": "#/$defs/Verdict",
+      "description": "Final verdict."
+    },
+    "verification": {
+      "$ref": "#/$defs/Verification",
+      "description": "Verification counts."
+    }
+  },
+  "required": [
+    "schema",
+    "unit",
+    "original",
+    "authorisation",
+    "evidence",
+    "spec",
+    "translation",
+    "gates",
+    "verification",
+    "rust",
+    "limitations",
+    "verdict",
+    "createdAt"
+  ],
+  "title": "crabify.unit-receipt/1",
+  "type": "object"
+}

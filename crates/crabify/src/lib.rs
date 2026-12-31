@@ -1,5 +1,7 @@
 //! `crabify`: Rust helpers and checks behind the crabify agent skills.
 
+pub mod receipt;
+
 use clap::{Args, Parser, Subcommand, ValueEnum, error::ErrorKind};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -100,6 +102,24 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     Init(InitArgs),
+    Receipt(ReceiptArgs),
+}
+
+#[derive(Args)]
+struct ReceiptArgs {
+    #[command(subcommand)]
+    command: ReceiptCommand,
+}
+
+#[derive(Subcommand)]
+enum ReceiptCommand {
+    Verify(VerifyArgs),
+}
+
+#[derive(Args)]
+struct VerifyArgs {
+    #[arg(value_name = "UNIT")]
+    unit: String,
 }
 
 #[derive(Args)]
@@ -183,6 +203,7 @@ where
     match Cli::try_parse_from(command_line) {
         Ok(cli) => match &cli.command {
             Command::Init(init) => run_init(&cli, init),
+            Command::Receipt(receipt) => run_receipt(&cli, receipt),
         },
         Err(error) => clap_error(&error, json_on_error),
     }
@@ -670,6 +691,101 @@ fn run_init_result(cli: &Cli, args: &InitArgs) -> Result<(PathBuf, PathBuf), Ini
     prepare_project_dir(&project_dir, args.force)?;
     write_init_files(&project_dir, &files)?;
     Ok((root, project_dir))
+}
+
+fn run_receipt(cli: &Cli, args: &ReceiptArgs) -> Outcome {
+    match &args.command {
+        ReceiptCommand::Verify(verify) => run_receipt_verify(cli, verify),
+    }
+}
+
+fn run_receipt_verify(cli: &Cli, args: &VerifyArgs) -> Outcome {
+    let json = cli.json;
+    if !receipt::is_valid_unit_id(&args.unit) {
+        return emit_error(
+            2,
+            "usage",
+            "unit must match ^[a-z0-9][a-z0-9-]{0,63}$",
+            json,
+        );
+    }
+    let root = match resolve_project_root(cli.project.as_deref()) {
+        Ok(root) => root,
+        Err(error) => return error.into_outcome(json),
+    };
+    let directory = root.join(".crabify").join("receipts");
+    let receipt_path = directory.join(format!("{}.json", args.unit));
+    let sha_path = directory.join(format!("{}.json.sha256", args.unit));
+    let bytes = match fs::read(&receipt_path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            return emit_error(
+                3,
+                "io",
+                &format!("cannot read {}: {error}", receipt_path.display()),
+                json,
+            );
+        }
+    };
+    let sha_text = match fs::read_to_string(&sha_path) {
+        Ok(text) => text,
+        Err(error) => {
+            return emit_error(
+                3,
+                "io",
+                &format!("cannot read {}: {error}", sha_path.display()),
+                json,
+            );
+        }
+    };
+    match receipt::verify_receipt(&bytes, &sha_text) {
+        Ok(verified) => {
+            if verified.unit.id != args.unit {
+                return emit_error(
+                    1,
+                    "gate",
+                    &format!(
+                        "receipt unit `{}` does not match requested unit `{}`",
+                        verified.unit.id, args.unit
+                    ),
+                    json,
+                );
+            }
+            finish_receipt_verify(&args.unit, &receipt::sha256_hex(&bytes), cli)
+        }
+        Err(error) => emit_error(1, "gate", &error.to_string(), json),
+    }
+}
+
+fn finish_receipt_verify(unit: &str, digest: &str, cli: &Cli) -> Outcome {
+    if cli.json {
+        let payload = serde_json::json!({
+            "ok": true,
+            "command": "receipt verify",
+            "unit": unit,
+            "sha256": digest,
+        });
+        return Outcome {
+            code: 0,
+            stdout: format!(
+                "{}\n",
+                serde_json::to_string(&payload).unwrap_or_else(|_| "{\"ok\":true}".to_owned())
+            ),
+            stderr: String::new(),
+        };
+    }
+    if cli.quiet {
+        return Outcome {
+            code: 0,
+            stdout: String::new(),
+            stderr: String::new(),
+        };
+    }
+    Outcome {
+        code: 0,
+        stdout: format!("receipt {unit}: ok\n"),
+        stderr: String::new(),
+    }
 }
 
 #[cfg(test)]
