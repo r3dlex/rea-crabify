@@ -1,0 +1,124 @@
+name: "superman bootstrap"
+description: "Preflights the superman installation and pins SUPERMAN_DENO_BIN to the reviewed tool-assets digest"
+inputs:
+  platform:
+    description: "Expected platform leg in the form <os>-<arch>"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: |
+        command -v superman >/dev/null 2>&1 || {
+          echo "::error title=superman bootstrap::superman is not on PATH on runner ${RUNNER_NAME:-unknown}; the self-hosted runner toolchain is provisioned by the operator"
+          exit 1
+        }
+    - shell: bash
+      env:
+        EXPECTED_PLATFORM: ${{ inputs.platform }}
+      run: |
+        command -v node >/dev/null 2>&1 || {
+          echo "::error title=superman bootstrap::node is not on PATH on runner ${RUNNER_NAME:-unknown}; the runner toolchain must provide node"
+          exit 1
+        }
+        node --input-type=module <<'NODE'
+        import { execFileSync } from 'node:child_process';
+        import { createHash } from 'node:crypto';
+        import { appendFileSync, chmodSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+        import { join } from 'node:path';
+        import { inflateRawSync } from 'node:zlib';
+
+        const platform = `${process.platform}-${process.arch}`;
+        if (platform !== process.env.EXPECTED_PLATFORM) throw new Error(`wrong runner platform: ${platform}, expected ${process.env.EXPECTED_PLATFORM}`);
+        for (const variable of ['RUNNER_TEMP', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'GITHUB_ENV', 'GITHUB_PATH']) {
+          if (!process.env[variable]) throw new Error(`missing ${variable}`);
+        }
+        const assets = JSON.parse(readFileSync('.superman/ci/tool-assets.json', 'utf8'));
+        const deno = assets.deno;
+        const pin = deno?.[platform];
+        if (typeof deno?.version !== 'string' || !pin) throw new Error(`no pinned deno asset for ${platform} in .superman/ci/tool-assets.json`);
+        for (const field of ['url', 'sha256', 'binarySha256']) {
+          if (typeof pin[field] !== 'string') throw new Error(`pinned deno ${field} for ${platform} is missing`);
+        }
+        for (const field of ['sha256', 'binarySha256']) {
+          if (!/^[a-f0-9]{64}$/.test(pin[field])) throw new Error(`pinned deno ${field} for ${platform} is not a 64-hex digest`);
+        }
+        if (!pin.url.startsWith('https://github.com/') || !pin.url.endsWith('.zip')) throw new Error('pinned deno url is not a github zip release asset');
+
+        const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+        const versionOf = (binary) => {
+          const output = execFileSync(binary, ['--version'], { encoding: 'utf8', shell: false });
+          const actual = /^deno (\d+\.\d+\.\d+)/mu.exec(output)?.[1];
+          if (actual !== deno.version) throw new Error(`deno at ${binary} reports ${actual ?? 'no version'}, expected ${deno.version}`);
+          return output.trim().split('\n')[0];
+        };
+        const pinTo = (binary, directory) => {
+          appendFileSync(process.env.GITHUB_ENV, `SUPERMAN_DENO_BIN=${binary}\n`);
+          if (directory) appendFileSync(process.env.GITHUB_PATH, `${directory}\n`);
+          console.log(versionOf(binary));
+          console.log(`SUPERMAN_DENO_BIN=${binary}`);
+        };
+        const onPath = (process.env.PATH ?? '')
+          .split(':')
+          .filter(Boolean)
+          .map((directory) => join(directory, 'deno'))
+          .find((candidate) => {
+            try {
+              return statSync(candidate).isFile();
+            } catch {
+              return false;
+            }
+          });
+        if (onPath && sha256(readFileSync(onPath)) === pin.binarySha256) {
+          pinTo(onPath);
+        } else {
+          const response = await fetch(pin.url);
+          if (!response.ok) throw new Error(`deno download failed: ${response.status}`);
+          const archive = Buffer.from(await response.arrayBuffer());
+          if (sha256(archive) !== pin.sha256) throw new Error('deno archive checksum mismatch');
+          const u16 = (bytes, at) => bytes.readUInt16LE(at);
+          const u32 = (bytes, at) => bytes.readUInt32LE(at);
+          let end = -1;
+          for (let at = archive.length - 22; at >= Math.max(0, archive.length - 22 - 0xffff); at -= 1) {
+            if (u32(archive, at) === 0x06054b50) {
+              end = at;
+              break;
+            }
+          }
+          if (end < 0) throw new Error('deno archive has no zip end-of-central-directory record');
+          const count = u16(archive, end + 10);
+          let at = u32(archive, end + 16);
+          let content;
+          for (let index = 0; index < count; index += 1) {
+            if (u32(archive, at) !== 0x02014b50) throw new Error('deno archive central directory is malformed');
+            const nameLength = u16(archive, at + 28);
+            const extraLength = u16(archive, at + 30);
+            const commentLength = u16(archive, at + 32);
+            const name = archive.subarray(at + 46, at + 46 + nameLength).toString('utf8');
+            if (name === 'deno') {
+              const method = u16(archive, at + 10);
+              const compressedSize = u32(archive, at + 20);
+              const uncompressedSize = u32(archive, at + 24);
+              const localOffset = u32(archive, at + 42);
+              if (u32(archive, localOffset) !== 0x04034b50) throw new Error('deno archive local header is malformed');
+              const localNameLength = u16(archive, localOffset + 26);
+              const localExtraLength = u16(archive, localOffset + 28);
+              const start = localOffset + 30 + localNameLength + localExtraLength;
+              const raw = archive.subarray(start, start + compressedSize);
+              content = method === 0 ? Buffer.from(raw) : method === 8 ? inflateRawSync(raw) : undefined;
+              if (!content) throw new Error(`unsupported compression method ${method} for deno`);
+              if (content.length !== uncompressedSize) throw new Error('deno archive entry does not hold its recorded size');
+              break;
+            }
+            at += 46 + nameLength + extraLength + commentLength;
+          }
+          if (!content) throw new Error('deno archive does not contain deno');
+          const directory = join(process.env.RUNNER_TEMP, `superman-deno-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`);
+          mkdirSync(directory, { recursive: true });
+          const binary = join(directory, 'deno');
+          writeFileSync(binary, content);
+          chmodSync(binary, 0o755);
+          if (sha256(readFileSync(binary)) !== pin.binarySha256) throw new Error('deno executable checksum mismatch');
+          pinTo(binary, directory);
+        }
+        NODE
