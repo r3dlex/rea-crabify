@@ -6,9 +6,10 @@
 [![crates.io](https://img.shields.io/crates/v/crabify.svg)](https://crates.io/crates/crabify)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Status: v0 spec phase.** This repository currently holds the reviewed spec, decisions
-> and tickets, plus a skeleton crate that only answers `--version`. Nothing below is
-> implemented yet unless the [tickets](docs/tickets/) say so.
+> **Status: v0 implementation in progress.** The reviewed spec, decisions and tickets live
+> here, and the crate now implements the CLI frame and `crabify init` (ticket 02) plus unit
+> receipts and `crabify receipt verify` (ticket 04). See the [tickets](docs/tickets/) for
+> what is implemented.
 
 crabify is a set of **agent skills** for your coding agent (Claude Code, Codex,
 Antigravity, OpenCode, Grok Build/Cursor) plus a **Rust helper binary**, `crabify`, that
