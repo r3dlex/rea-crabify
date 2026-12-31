@@ -28,8 +28,8 @@ runs:
             exit 1
             ;;
         esac
-        if [ "$node_major" -lt 16 ]; then
-          echo "::error title=superman bootstrap::node ${node_major} is too old for the bootstrap script on runner ${RUNNER_NAME:-unknown}; it needs node >= 16"
+        if [ "$node_major" -lt 18 ]; then
+          echo "::error title=superman bootstrap::node ${node_major} is too old for the bootstrap script on runner ${RUNNER_NAME:-unknown}; it needs node >= 18 and the lock pins node 26"
           exit 1
         fi
         node --input-type=module <<'NODE'
@@ -76,7 +76,8 @@ runs:
           .map((directory) => join(directory, 'deno'))
           .find((candidate) => {
             try {
-              return statSync(candidate).isFile();
+              const stat = statSync(candidate);
+              return stat.isFile() && (stat.mode & 0o111) !== 0;
             } catch {
               return false;
             }
