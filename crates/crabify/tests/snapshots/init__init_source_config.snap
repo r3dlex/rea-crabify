@@ -1,0 +1,10 @@
+---
+source: crates/crabify/tests/init.rs
+expression: config
+---
+schema = "crabify.config/1"
+kind = "source"
+path = "."
+language = "c"
+build_cmd = "make"
+run_cmd = "make run"

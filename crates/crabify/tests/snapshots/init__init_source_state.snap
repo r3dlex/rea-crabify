@@ -1,0 +1,9 @@
+---
+source: crates/crabify/tests/init.rs
+expression: state
+---
+{
+  "schema": "crabify.state/1",
+  "phase": "probe",
+  "units": {}
+}

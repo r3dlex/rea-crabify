@@ -1,0 +1,9 @@
+---
+source: crates/crabify/tests/init.rs
+expression: authorisation
+---
+schema = "crabify.authorisation/1"
+basis = "own-code"
+statement = "Own code, no third-party files."
+recorded_by = "crabify init"
+licence = "unknown"
