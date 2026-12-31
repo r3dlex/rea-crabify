@@ -155,10 +155,7 @@
           "items": {
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         }
       },
       "required": [
@@ -173,10 +170,7 @@
         "corpus_digest": {
           "description": "Optional corpus digest.",
           "pattern": "^[0-9a-f]{64}$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "divergences": {
           "description": "Observed divergences.",
@@ -187,6 +181,7 @@
         "duration_s": {
           "description": "Duration in seconds.",
           "format": "double",
+          "minimum": 0,
           "type": "number"
         },
         "engine": {
@@ -251,19 +246,13 @@
         "details": {
           "additionalProperties": true,
           "description": "Optional structured details.",
-          "type": [
-            "object",
-            "null"
-          ]
+          "type": "object"
         },
         "durationMs": {
           "description": "Optional duration in milliseconds.",
           "format": "uint64",
           "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ]
+          "type": "integer"
         },
         "gate": {
           "description": "Gate id, for example `V4 differential-replay`.",
@@ -272,10 +261,7 @@
         },
         "reason": {
           "description": "Required explanation for `n/a` or `unarmed`.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "status": {
           "$ref": "#/$defs/GateStatus",
@@ -374,10 +360,7 @@
       "properties": {
         "build_cmd": {
           "description": "Optional build command.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "kind": {
           "$ref": "#/$defs/InputKind",
@@ -393,10 +376,7 @@
         },
         "run_cmd": {
           "description": "Optional run command.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "sha256": {
           "description": "Sha256 of the input.",
@@ -531,22 +511,12 @@
       "description": "One translation stage.",
       "properties": {
         "harness": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Harness"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Harness",
           "description": "Optional harness identifier."
         },
         "model": {
           "description": "Optional model identifier.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "output_sha256": {
           "description": "Sha256 of the stage output.",
@@ -620,10 +590,7 @@
       "properties": {
         "pr": {
           "description": "Optional pull-request reference.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "receipt_sha256": {
           "description": "Sha256 of the superman PR receipt.",
@@ -666,6 +633,7 @@
         "requirements": {
           "description": "Approved requirement ids owned by the unit.",
           "items": {
+            "pattern": "^REQ-\\d{3,}$",
             "type": "string"
           },
           "minItems": 1,
@@ -726,36 +694,15 @@
       "description": "Verification summary for a unit.",
       "properties": {
         "fuzz": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Fuzz"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Fuzz",
           "description": "Optional fuzz summary."
         },
         "proptest": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Proptest"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Proptest",
           "description": "Optional property-test summary."
         },
         "sandbox": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Sandbox"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Sandbox",
           "description": "Optional sandbox mode."
         },
         "scenarios": {
@@ -796,14 +743,7 @@
       "type": "array"
     },
     "ffi": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Ffi"
-        },
-        {
-          "type": "null"
-        }
-      ],
+      "$ref": "#/$defs/Ffi",
       "description": "Optional FFI record."
     },
     "gates": {
@@ -827,10 +767,7 @@
     "previous": {
       "description": "Optional sha256 of the previous receipt.",
       "pattern": "^[0-9a-f]{64}$",
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "rust": {
       "$ref": "#/$defs/RustUnit",
@@ -846,14 +783,7 @@
       "description": "Approved specification."
     },
     "superman": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Superman"
-        },
-        {
-          "type": "null"
-        }
-      ],
+      "$ref": "#/$defs/Superman",
       "description": "Optional superman receipt link."
     },
     "translation": {

@@ -10,7 +10,7 @@ repository.workspace = true
 readme = "README.md"
 keywords = ["rust", "migration", "transpile", "agent-skills", "mcp"]
 categories = ["command-line-utilities", "development-tools"]
-include = ["src/**", "tests/**", "README.md", "LICENSE"]
+include = ["src/**", "README.md", "LICENSE"]
 
 [lib]
 name = "crabify"

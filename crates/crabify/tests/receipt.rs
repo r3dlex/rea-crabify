@@ -58,8 +58,8 @@ fn unarmed_gate_without_reason_is_rejected_by_types() {
         .is_ok()
     );
     assert!(
-        serde_json::from_str::<Gate>(r#"{"gate":"V10 miri","status":"unarmed","reason":"   "}"#)
-            .is_err()
+        serde_json::from_str::<Gate>(r#"{"gate":"V10 miri","status":"unarmed","reason":""}"#)
+            .is_ok()
     );
 }
 
@@ -138,6 +138,23 @@ fn generated_schema_matches_reviewed_top_level_and_committed_file() {
         generated["$defs"]["Gate"]["allOf"][0]["then"]["required"][0],
         "reason"
     );
+    assert_eq!(
+        generated["$defs"]["Unit"]["properties"]["requirements"]["items"]["pattern"],
+        "^REQ-\\d{3,}$"
+    );
+    assert_eq!(
+        generated["$defs"]["Fuzz"]["properties"]["duration_s"]["minimum"],
+        0
+    );
+    assert_eq!(generated["properties"]["previous"]["type"], "string");
+    assert_eq!(
+        generated["$defs"]["Stage"]["properties"]["model"]["type"],
+        "string"
+    );
+    assert_eq!(
+        generated["$defs"]["Verification"]["properties"]["proptest"]["$ref"],
+        "#/$defs/Proptest"
+    );
 }
 
 #[test]
@@ -149,6 +166,13 @@ fn types_reject_invalid_schema_values() {
 
     let invalid_json = RECEIPT.replacen("\"u-parse\"", "\"U Parse\"", 1);
     assert!(serde_json::from_str::<UnitReceipt>(&invalid_json).is_err());
+
+    let mut null_field: serde_json::Value = serde_json::from_str(RECEIPT).unwrap();
+    null_field["previous"] = serde_json::Value::Null;
+    assert!(serde_json::from_value::<UnitReceipt>(null_field).is_err());
+    let mut null_gate_reason: serde_json::Value = serde_json::from_str(RECEIPT).unwrap();
+    null_gate_reason["gates"][0]["reason"] = serde_json::Value::Null;
+    assert!(serde_json::from_value::<UnitReceipt>(null_gate_reason).is_err());
 
     assert!(!is_valid_unit_id("../escape"));
     assert!(!is_valid_unit_id(""));

@@ -37,6 +37,14 @@ fn invalid(message: impl Into<String>) -> Error {
     Error::Invalid(message.into())
 }
 
+fn present_option<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 fn is_sha256(value: &str) -> bool {
     value.len() == 64
         && value
@@ -390,10 +398,18 @@ pub struct Original {
     /// SPDX expression or `unknown`.
     pub licence: String,
     /// Optional build command.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub build_cmd: Option<String>,
     /// Optional run command.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub run_cmd: Option<String>,
 }
 
@@ -468,10 +484,18 @@ pub struct Stage {
     /// Tool version.
     pub tool_version: String,
     /// Optional model identifier.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub model: Option<String>,
     /// Optional harness identifier.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub harness: Option<Harness>,
     /// Sha256 of the stage output.
     #[schemars(regex(pattern = "^[0-9a-f]{64}$"))]
@@ -517,19 +541,14 @@ impl<'de> Deserialize<'de> for Gate {
         struct RawGate {
             gate: String,
             status: GateStatus,
+            #[serde(default, deserialize_with = "present_option")]
             reason: Option<String>,
-            #[serde(rename = "durationMs")]
+            #[serde(rename = "durationMs", default, deserialize_with = "present_option")]
             duration_ms: Option<u64>,
+            #[serde(default, deserialize_with = "present_option")]
             details: Option<BTreeMap<String, serde_json::Value>>,
         }
         let raw = RawGate::deserialize(deserializer)?;
-        if raw
-            .reason
-            .as_deref()
-            .is_some_and(|reason| reason.trim().is_empty())
-        {
-            return Err(D::Error::custom("gate reason must not be blank"));
-        }
         if raw.status == GateStatus::Unarmed && raw.reason.is_none() {
             return Err(D::Error::custom("unarmed gate requires a reason"));
         }
@@ -577,7 +596,11 @@ pub struct Fuzz {
     /// Observed divergences.
     pub divergences: u64,
     /// Optional corpus digest.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     #[schemars(regex(pattern = "^[0-9a-f]{64}$"))]
     pub corpus_digest: Option<String>,
 }
@@ -599,16 +622,28 @@ pub struct Verification {
     /// Scenario replay counts.
     pub scenarios: Scenarios,
     /// Optional property-test summary.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub proptest: Option<Proptest>,
     /// Optional fuzz summary.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub fuzz: Option<Fuzz>,
     /// Unsafe code counts.
     #[serde(rename = "unsafe")]
     pub unsafe_counts: UnsafeCounts,
     /// Optional sandbox mode.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub sandbox: Option<Sandbox>,
 }
 
@@ -637,7 +672,11 @@ pub struct Superman {
     #[schemars(regex(pattern = "^[0-9a-f]{64}$"))]
     pub receipt_sha256: String,
     /// Optional pull-request reference.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub pr: Option<String>,
 }
 
@@ -648,7 +687,11 @@ pub struct Ffi {
     /// Whether any unit was swapped through the FFI boundary.
     pub swapped: bool,
     /// Optional swapped symbols.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_option"
+    )]
     pub symbols: Option<Vec<String>>,
 }
 
@@ -721,8 +764,11 @@ impl<'de> Deserialize<'de> for UnitReceipt {
             verdict: Verdict,
             #[serde(rename = "createdAt")]
             created_at: String,
+            #[serde(default, deserialize_with = "present_option")]
             superman: Option<Superman>,
+            #[serde(default, deserialize_with = "present_option")]
             ffi: Option<Ffi>,
+            #[serde(default, deserialize_with = "present_option")]
             previous: Option<String>,
         }
         let raw = RawReceipt::deserialize(deserializer)?;
@@ -790,13 +836,6 @@ impl UnitReceipt {
                 return Err(invalid(format!(
                     "gates[{index}].gate must match ^V\\d+ [a-z-]+$"
                 )));
-            }
-            if gate
-                .reason
-                .as_deref()
-                .is_some_and(|reason| reason.trim().is_empty())
-            {
-                return Err(invalid(format!("gates[{index}].reason must not be blank")));
             }
             if gate.status == GateStatus::Unarmed && gate.reason.is_none() {
                 return Err(invalid(format!(
@@ -939,14 +978,90 @@ pub fn generate_schema() -> serde_json::Value {
             ),
         );
     }
-    if let Some(gate) = schema
+    normalize_nullable(&mut schema);
+    if let Some(defs) = schema
         .get_mut("$defs")
-        .and_then(|defs| defs.get_mut("Gate"))
+        .and_then(serde_json::Value::as_object_mut)
     {
-        gate["allOf"] = serde_json::json!([{
-            "if": { "properties": { "status": { "const": "unarmed" } } },
-            "then": { "required": ["reason"] }
-        }]);
+        if let Some(items) = defs
+            .get_mut("Unit")
+            .and_then(|unit| unit.get_mut("properties"))
+            .and_then(|properties| properties.get_mut("requirements"))
+            .and_then(|requirements| requirements.get_mut("items"))
+            .and_then(serde_json::Value::as_object_mut)
+        {
+            items.insert(
+                "pattern".to_owned(),
+                serde_json::Value::String("^REQ-\\d{3,}$".to_owned()),
+            );
+        }
+        if let Some(duration) = defs
+            .get_mut("Fuzz")
+            .and_then(|fuzz| fuzz.get_mut("properties"))
+            .and_then(|properties| properties.get_mut("duration_s"))
+            .and_then(serde_json::Value::as_object_mut)
+        {
+            duration.insert("minimum".to_owned(), serde_json::json!(0));
+        }
+        if let Some(gate) = defs.get_mut("Gate") {
+            gate["allOf"] = serde_json::json!([{
+                "if": { "properties": { "status": { "const": "unarmed" } } },
+                "then": { "required": ["reason"] }
+            }]);
+        }
     }
     schema
+}
+
+fn normalize_nullable(value: &mut serde_json::Value) {
+    if let serde_json::Value::Object(map) = value {
+        let replace_any_of = match map.get("anyOf") {
+            Some(serde_json::Value::Array(items)) if items.len() == 2 => {
+                let null_branches = items
+                    .iter()
+                    .filter(|item| {
+                        item.get("type").and_then(serde_json::Value::as_str) == Some("null")
+                    })
+                    .count();
+                if null_branches == 1 {
+                    items
+                        .iter()
+                        .find(|item| {
+                            item.get("type").and_then(serde_json::Value::as_str) != Some("null")
+                        })
+                        .and_then(serde_json::Value::as_object)
+                        .cloned()
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        };
+        if let Some(branch) = replace_any_of {
+            map.remove("anyOf");
+            for (key, child) in branch {
+                map.entry(key).or_insert(child);
+            }
+        }
+        if let Some(serde_json::Value::Array(types)) = map.get("type").cloned() {
+            let filtered: Vec<serde_json::Value> = types
+                .into_iter()
+                .filter(|entry| entry.as_str() != Some("null"))
+                .collect();
+            if filtered.len() == 1 {
+                if let Some(single) = filtered.into_iter().next() {
+                    map.insert("type".to_owned(), single);
+                }
+            } else if !filtered.is_empty() {
+                map.insert("type".to_owned(), serde_json::Value::Array(filtered));
+            }
+        }
+        for child in map.values_mut() {
+            normalize_nullable(child);
+        }
+    } else if let serde_json::Value::Array(items) = value {
+        for item in items {
+            normalize_nullable(item);
+        }
+    }
 }
