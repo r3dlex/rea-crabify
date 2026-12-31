@@ -21,6 +21,17 @@ runs:
           echo "::error title=superman bootstrap::node is not on PATH on runner ${RUNNER_NAME:-unknown}; the runner toolchain must provide node"
           exit 1
         }
+        node_major="$(node --version | sed 's/^v//' | cut -d. -f1)"
+        case "$node_major" in
+          '' | *[!0-9]*)
+            echo "::error title=superman bootstrap::node --version did not report a numeric major version on runner ${RUNNER_NAME:-unknown}"
+            exit 1
+            ;;
+        esac
+        if [ "$node_major" -lt 16 ]; then
+          echo "::error title=superman bootstrap::node ${node_major} is too old for the bootstrap script on runner ${RUNNER_NAME:-unknown}; it needs node >= 16"
+          exit 1
+        fi
         node --input-type=module <<'NODE'
         import { execFileSync } from 'node:child_process';
         import { createHash } from 'node:crypto';
@@ -28,20 +39,21 @@ runs:
         import { join } from 'node:path';
         import { inflateRawSync } from 'node:zlib';
 
-        const platform = `${process.platform}-${process.arch}`;
-        if (platform !== process.env.EXPECTED_PLATFORM) throw new Error(`wrong runner platform: ${platform}, expected ${process.env.EXPECTED_PLATFORM}`);
+        const assetsKey = `${process.platform}-${process.arch}`;
+        const leg = assetsKey.startsWith('darwin-') ? `macos-${assetsKey.slice('darwin-'.length)}` : assetsKey;
+        if (leg !== process.env.EXPECTED_PLATFORM) throw new Error(`wrong runner platform: ${leg}, expected ${process.env.EXPECTED_PLATFORM}`);
         for (const variable of ['RUNNER_TEMP', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'GITHUB_ENV', 'GITHUB_PATH']) {
           if (!process.env[variable]) throw new Error(`missing ${variable}`);
         }
         const assets = JSON.parse(readFileSync('.superman/ci/tool-assets.json', 'utf8'));
         const deno = assets.deno;
-        const pin = deno?.[platform];
-        if (typeof deno?.version !== 'string' || !pin) throw new Error(`no pinned deno asset for ${platform} in .superman/ci/tool-assets.json`);
+        const pin = deno?.[assetsKey];
+        if (typeof deno?.version !== 'string' || !pin) throw new Error(`no pinned deno asset for ${assetsKey} in .superman/ci/tool-assets.json`);
         for (const field of ['url', 'sha256', 'binarySha256']) {
-          if (typeof pin[field] !== 'string') throw new Error(`pinned deno ${field} for ${platform} is missing`);
+          if (typeof pin[field] !== 'string') throw new Error(`pinned deno ${field} for ${assetsKey} is missing`);
         }
         for (const field of ['sha256', 'binarySha256']) {
-          if (!/^[a-f0-9]{64}$/.test(pin[field])) throw new Error(`pinned deno ${field} for ${platform} is not a 64-hex digest`);
+          if (!/^[a-f0-9]{64}$/.test(pin[field])) throw new Error(`pinned deno ${field} for ${assetsKey} is not a 64-hex digest`);
         }
         if (!pin.url.startsWith('https://github.com/') || !pin.url.endsWith('.zip')) throw new Error('pinned deno url is not a github zip release asset');
 
