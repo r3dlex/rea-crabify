@@ -260,7 +260,7 @@
           "type": "string"
         },
         "reason": {
-          "description": "Required explanation for `n/a` or `unarmed`.",
+          "description": "Explanation for `n/a` or `unarmed`; required when the status is `unarmed`.",
           "type": "string"
         },
         "status": {
@@ -751,6 +751,7 @@
       "items": {
         "$ref": "#/$defs/Gate"
       },
+      "minItems": 1,
       "type": "array"
     },
     "limitations": {

@@ -138,6 +138,7 @@ fn generated_schema_matches_reviewed_top_level_and_committed_file() {
         generated["$defs"]["Gate"]["allOf"][0]["then"]["required"][0],
         "reason"
     );
+    assert_eq!(generated["properties"]["gates"]["minItems"], 1);
     assert_eq!(
         generated["$defs"]["Unit"]["properties"]["requirements"]["items"]["pattern"],
         "^REQ-\\d{3,}$"

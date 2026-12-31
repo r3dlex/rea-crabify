@@ -520,7 +520,7 @@ pub struct Gate {
     pub gate: String,
     /// Gate status.
     pub status: GateStatus,
-    /// Required explanation for `n/a` or `unarmed`.
+    /// Explanation for `n/a` or `unarmed`; required when the status is `unarmed`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     /// Optional duration in milliseconds.
@@ -715,6 +715,7 @@ pub struct UnitReceipt {
     /// Translation history.
     pub translation: Translation,
     /// Gate results.
+    #[schemars(length(min = 1))]
     pub gates: Vec<Gate>,
     /// Verification counts.
     pub verification: Verification,
