@@ -1,8 +1,41 @@
-//! Process-level tests: the built binary answers `--version` and runs `init`
-//! from a real working directory.
+//! Process-level tests: the built binary answers `--version`, preflights rea
+//! and Node before `init`, and runs `init` from a real working directory.
 
 use std::fs;
+use std::path::Path;
 use std::process::Command;
+
+fn write_fake_toolchain(directory: &Path) -> std::ffi::OsString {
+    let rea = directory.join("rea");
+    fs::write(
+        &rea,
+        "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo 7.0.0; exit 0; fi\nexit 1\n",
+    )
+    .unwrap();
+    let node = directory.join("node");
+    fs::write(
+        &node,
+        "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo v26.0.0; exit 0; fi\nexit 1\n",
+    )
+    .unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&rea, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::set_permissions(&node, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let existing = std::env::var("PATH").unwrap_or_default();
+    let mut path = std::ffi::OsString::from(directory);
+    path.push(":");
+    path.push(existing);
+    path
+}
+
+fn fake_path_env() -> (tempfile::TempDir, std::ffi::OsString) {
+    let directory = tempfile::tempdir().unwrap();
+    let path = write_fake_toolchain(directory.path());
+    (directory, path)
+}
 
 #[test]
 fn binary_prints_version() {
@@ -16,11 +49,39 @@ fn binary_prints_version() {
 }
 
 #[test]
+fn binary_init_without_rea_exits_3_with_install_hint() {
+    let dir = tempfile::tempdir().unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_crabify"))
+        .current_dir(dir.path())
+        .args([
+            "init",
+            "--kind",
+            "source",
+            ".",
+            "--basis",
+            "own-code",
+            "--statement",
+            "Own code.",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(3));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("rea not found: install with `npx rea-agents setup`"),
+        "stderr: {stderr}"
+    );
+    assert!(!dir.path().join(".crabify").exists());
+}
+
+#[test]
 fn binary_init_in_cwd_resolves_parent_project_and_emits_json_error() {
+    let (_fake, fake_path) = fake_path_env();
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let first = Command::new(env!("CARGO_BIN_EXE_crabify"))
         .current_dir(root)
+        .env("PATH", &fake_path)
         .args([
             "init",
             "--kind",
@@ -49,6 +110,7 @@ fn binary_init_in_cwd_resolves_parent_project_and_emits_json_error() {
     fs::create_dir_all(&child).unwrap();
     let refused = Command::new(env!("CARGO_BIN_EXE_crabify"))
         .current_dir(&child)
+        .env("PATH", &fake_path)
         .args([
             "init",
             "--kind",
@@ -67,6 +129,7 @@ fn binary_init_in_cwd_resolves_parent_project_and_emits_json_error() {
 
     let json_refused = Command::new(env!("CARGO_BIN_EXE_crabify"))
         .current_dir(&child)
+        .env("PATH", &fake_path)
         .args([
             "--json",
             "init",
