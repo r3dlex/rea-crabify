@@ -113,9 +113,6 @@ enum Command {
 }
 
 #[derive(Args)]
-struct DoctorArgs {}
-
-#[derive(Args)]
 struct EngineArgs {
     #[command(subcommand)]
     action: EngineAction,
@@ -735,7 +732,11 @@ fn run_doctor<E: Engine + ?Sized>(cli: &Cli, engine: &E) -> Outcome {
     if let Err(outcome) = preflight(engine, json) {
         return outcome;
     }
-    let report = doctor_report(engine);
+    let root = match resolve_project_root(cli.project.as_deref()) {
+        Ok(root) => root,
+        Err(error) => return error.into_outcome(json),
+    };
+    let report = doctor_report(engine, &root);
     if json {
         let stdout = format!(
             "{}\n",
@@ -769,9 +770,9 @@ fn run_doctor<E: Engine + ?Sized>(cli: &Cli, engine: &E) -> Outcome {
     }
 }
 
-fn doctor_report<E: Engine + ?Sized>(engine: &E) -> serde_json::Value {
+fn doctor_report<E: Engine + ?Sized>(engine: &E, root: &Path) -> serde_json::Value {
     let mcp = engine.mcp_probe();
-    let tools = match &mcp {
+    let rea_tools = match &mcp {
         Ok(probe) => probe.tools.clone(),
         Err(_) => Vec::new(),
     };
@@ -784,38 +785,60 @@ fn doctor_report<E: Engine + ?Sized>(engine: &E) -> serde_json::Value {
     let rea_value = match rea.found() {
         Some(info) => serde_json::json!({
             "version": info.version,
+            "pin": engine::rea_pin::REA_PIN,
+            "range": format!(
+                ">={},<{}",
+                engine::rea_pin::REA_MIN_INCLUSIVE,
+                engine::rea_pin::REA_MAX_EXCLUSIVE
+            ),
             "path": info.path,
             "mcp_reachable": mcp.is_ok(),
         }),
         None => serde_json::json!({"available": false, "mcp_reachable": false}),
     };
-    let harnesses = harness_markers();
+    let harnesses = harness_markers(root);
     let rustc = match probe_process_version("rustc", &["--version"]) {
         Probe::Found((version, path)) => serde_json::json!({"version": version, "path": path}),
         Probe::NotFound => serde_json::json!({"available": false}),
     };
+    let optional_tools = [
+        ("c2rust", &["--version"][..]),
+        ("cargo-fuzz", &["--version"][..]),
+        ("cargo", &["miri", "--version"][..]),
+        ("kani", &["--version"][..]),
+    ]
+    .into_iter()
+    .map(|(name, arguments)| {
+        let probed = match probe_process_version(name, arguments) {
+            Probe::Found((version, path)) => {
+                serde_json::json!({"version": version, "path": path})
+            }
+            Probe::NotFound => serde_json::json!({"available": false}),
+        };
+        (name.to_owned(), probed)
+    })
+    .collect::<serde_json::Map<String, serde_json::Value>>();
     let mut report = serde_json::json!({
         "rea": rea_value,
         "node": node_value,
-        "tools": tools,
+        "rea_tools": rea_tools,
         "harnesses": harnesses,
         "rustc": rustc,
+        "optional_tools": optional_tools,
     });
-    if let Some(value) = language_toolchain_report() {
+    if let Some(value) = language_toolchain_report(root) {
         report["language_toolchain"] = value;
     }
     report
 }
 
-fn harness_markers() -> Vec<String> {
+fn harness_markers(root: &Path) -> Vec<String> {
     const MARKERS: [(&str, &str); 4] = [
         (".claude", "claude"),
         (".codex", "codex"),
         (".agents", "agents"),
         ("opencode.json", "opencode"),
     ];
-    let root = resolve_project_root(None)
-        .unwrap_or_else(|_| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
     MARKERS
         .iter()
         .filter(|(marker, _)| root.join(marker).exists())
@@ -823,8 +846,7 @@ fn harness_markers() -> Vec<String> {
         .collect()
 }
 
-fn language_toolchain_report() -> Option<serde_json::Value> {
-    let root = resolve_project_root(None).ok()?;
+fn language_toolchain_report(root: &Path) -> Option<serde_json::Value> {
     let config_path = root.join(".crabify/config.toml");
     let text = fs::read_to_string(config_path).ok()?;
     let value: serde_json::Value = toml::from_str(&text).ok()?;
@@ -934,8 +956,8 @@ fn engine_outcome(root: &Path, record: &serde_json::Value, json: bool) -> Outcom
         let tools = record["tools"].as_array().map_or(0, Vec::len);
         Outcome {
             code: 0,
-            stdout: String::new(),
-            stderr: format!("crabify: rea {version} over {transport} with {tools} tools\n"),
+            stdout: format!("crabify: rea {version} over {transport} with {tools} tools\n"),
+            stderr: String::new(),
         }
     }
 }

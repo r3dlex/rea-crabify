@@ -6,12 +6,12 @@ use std::path::Path;
 use std::process::Command;
 
 fn write_fake_toolchain(directory: &Path) -> std::ffi::OsString {
+    use crabify::engine::rea_pin::REA_PIN;
     let rea = directory.join("rea");
-    fs::write(
-        &rea,
-        "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo 7.0.0; exit 0; fi\nexit 1\n",
-    )
-    .unwrap();
+    let rea_script = format!(
+        "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo {REA_PIN}; exit 0; fi\nexit 1\n"
+    );
+    fs::write(&rea, rea_script).unwrap();
     let node = directory.join("node");
     fs::write(
         &node,

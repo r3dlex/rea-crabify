@@ -5,15 +5,13 @@
 
 mod test_support;
 
-use std::fs;
-use std::sync::Arc;
-
 use crabify::engine::rea_pin::{REA_MAX_EXCLUSIVE, REA_PIN};
 use crabify::engine::{Engine, EngineError, McpProbe, NodeInfo, Probe, ReaInfo};
 use rmcp::model::{
     Implementation, ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig, Tool,
 };
 use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt, service::RequestContext};
+use std::fs;
 use test_support::FakeEngine;
 
 fn init_command<'a>(root: &'a str, kind: &'a str, path: &'a str) -> Vec<&'a str> {
@@ -142,11 +140,32 @@ fn doctor_reports_required_and_optional_tools() {
     assert_eq!(out.stderr, "");
     let report: serde_json::Value = serde_json::from_str(&out.stdout).unwrap();
     assert_eq!(report["rea"]["version"], REA_PIN);
+    assert_eq!(report["rea"]["pin"], REA_PIN);
+    assert!(
+        report["rea"]["range"].as_str().unwrap().starts_with(">=7."),
+        "range: {}",
+        report["rea"]["range"]
+    );
     assert_eq!(report["node"]["version"], "26.0.0");
     assert_eq!(report["rea"]["mcp_reachable"], true);
-    assert!(report["tools"].is_array());
+    assert!(report["rea_tools"].is_array());
     assert!(report["harnesses"].is_array());
     assert!(report["rustc"].is_object() || report["rustc"].is_string());
+    for name in ["c2rust", "cargo-fuzz", "kani"] {
+        assert!(
+            report["optional_tools"][name].is_object(),
+            "optional_tools.{name} missing"
+        );
+    }
+    assert!(report["optional_tools"]["cargo"].is_object());
+    let language_toolchain = &report["language_toolchain"];
+    assert_eq!(language_toolchain["language"], "c");
+    let toolchain = &language_toolchain["toolchain"];
+    assert!(
+        toolchain["version"].is_string()
+            || toolchain["available"] == serde_json::Value::Bool(false),
+        "language toolchain probe missing: {toolchain}"
+    );
 }
 
 #[derive(Clone)]
@@ -281,5 +300,4 @@ fn engine_probe_json_success_is_one_document() {
     let value: serde_json::Value = serde_json::from_str(&out.stdout).unwrap();
     assert_eq!(value["transport"], "mcp");
     assert_eq!(value["rea"], REA_PIN);
-    let _ = Arc::new(());
 }
