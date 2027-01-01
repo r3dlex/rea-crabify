@@ -2,15 +2,15 @@
 
 **What to build:** Treat upstream docs/tickets/05 (capture and rea import) and docs/tickets/06 (compare and tracer bullet) as the critical path for docs/tickets/20 (behavioural-capture faithful stage: Python), and verify end-to-end that a Python source input can go from capture to a compared faithful unit with a receipt before the upcoming Python-to-Rust migration starts. This ticket owns critical-path sequencing and end-to-end verification, not re-specifying those upstream tickets. Scope decision to make explicit rather than silently drop: docs/tickets/20 is currently blocked by docs/tickets/10 (the c2rust C adapter) as well as 05 and 06 — this ticket proposes decoupling the Python stage from the C-only c2rust adapter via a spec-kind PR decision, because Python uses the behavioural-capture stage (ADR 0017), not c2rust. Where the chain has gaps for Python specifically (scenario recording with the Python toolchain, characterisation tests via the native runner), file them as explicit sub-items rather than discovering them mid-migration.
 
-**Blocked by:** None
+**Blocked by:** spec/crabify-v0-capture-ready
 
-**Status:** ready-for-agent
+**Status:** blocked
 
 **Kind:** behavior
 
 **Priority:** P0
 
-**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** docs/tickets/03, 04, 05, 06 (capture chain), docs/tickets/10 and 20 (see the scope decision above). Implementation sequencing waits for these; this slug's `Blocked by:` grammar (bare IDs within this slug, `spec/<branch>` selectors, `None`) cannot express cross-tracker prerequisites, so they are recorded here — bare numbers would collide with this slug's own tickets 01-07 or self-reference.
+**Upstream v0 prerequisites (prose — the concrete list behind the activation selector):** docs/tickets/03, 04, 05, 06 (capture chain), docs/tickets/10 and 20 (see the scope decision above). Implementation sequencing waits for these. The machine-readable gate is the named activation selector in `Blocked by:` above: the ticket stays `Status: blocked` and unclaimable until the `spec/crabify-v0-capture-ready` spec-kind activation PR merges into main, and that activation PR verifies docs/tickets/03, 04, 05 and 06 have landed. Bare cross-tracker numbers are invalid `Blocked by:` tokens (they collide with this slug's own tickets 01-07), so the concrete upstream list lives here in prose.
 
 ## Why this ticket exists (rationale)
 

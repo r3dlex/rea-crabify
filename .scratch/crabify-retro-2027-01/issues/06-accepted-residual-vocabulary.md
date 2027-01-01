@@ -2,15 +2,15 @@
 
 **What to build:** Extend the receipt schema work (docs/tickets/04) and verdict policy so a gate result can be recorded as an accepted residual: the finding, its blast-radius evidence, the owner ruling with date, and the reversal path (what upstream fix or local change would clear it). Today conversions invent ad-hoc formats for this (known-red records, accepted-residual spec sections); the vocabulary should be first-class so a residual is machine-readable, reviewable and never confusable with a pass.
 
-**Blocked by:** None
+**Blocked by:** spec/crabify-v0-receipt-ready
 
-**Status:** ready-for-agent
+**Status:** blocked
 
 **Kind:** behavior
 
 **Priority:** P2
 
-**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** docs/tickets/04 (receipt schema and verdict policy — open PR #7). This slug's `Blocked by:` grammar cannot express cross-tracker prerequisites, so they are recorded here.
+**Upstream v0 prerequisites (prose — the concrete list behind the activation selector):** docs/tickets/04 (receipt schema and verdict policy — open PR #7). The machine-readable gate is the named activation selector in `Blocked by:` above: the ticket stays `Status: blocked` and unclaimable until the `spec/crabify-v0-receipt-ready` spec-kind activation PR merges into main, verifying that docs/tickets/04 has landed. Bare cross-tracker numbers are invalid `Blocked by:` tokens, so the concrete upstream list lives here in prose.
 
 ## Why this ticket exists (rationale)
 

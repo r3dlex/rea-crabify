@@ -2,15 +2,15 @@
 
 **What to build:** Scope strictly to the delta over docs/tickets/03 and its open implementation PR #8. docs/spec/cli.md already specifies `doctor [--json]` reporting the Rust toolchain, rea (version, MCP reachable) and Node 22+ (exit 3 with the install command if missing), the original's language toolchain, c2rust/cargo-fuzz/miri/kani, and harness plugin registrations, with `engine status/probe` writing `evidence/engine.json`. The genuine delta this ticket adds: (1) package-manager pin and frozen-mode verification for the managers a migration touches (pnpm/cargo/uv/pip per the retrospective template guard table) — detecting pin mismatches like the pnpm 12.16.1-vs-12.29.0 failure before work starts; (2) one persisted, machine-readable preflight report under `.crabify/evidence/` combining the existing doctor checks with the new package-manager checks, so a migration records committable evidence reviewers can re-run. Everything already specified in docs/spec/cli.md and implemented in PR #8 is out of scope.
 
-**Blocked by:** None
+**Blocked by:** spec/crabify-v0-doctor-ready
 
-**Status:** ready-for-agent
+**Status:** blocked
 
 **Kind:** behavior
 
 **Priority:** P1
 
-**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** docs/tickets/03 and its open PR #8 (the base doctor implementation this delta extends). This slug's `Blocked by:` grammar cannot express cross-tracker prerequisites, so they are recorded here rather than as invalid or self-colliding tokens.
+**Upstream v0 prerequisites (prose — the concrete list behind the activation selector):** docs/tickets/03 and its open PR #8 (the base doctor implementation this delta extends). The machine-readable gate is the named activation selector in `Blocked by:` above: the ticket stays `Status: blocked` and unclaimable until the `spec/crabify-v0-doctor-ready` spec-kind activation PR merges into main, verifying that docs/tickets/03 has landed. Bare cross-tracker numbers are invalid `Blocked by:` tokens (they collide with this slug's own tickets), so the concrete upstream list lives here in prose.
 
 ## Why this ticket exists (rationale)
 

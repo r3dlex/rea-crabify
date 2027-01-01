@@ -4,13 +4,13 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Kind:** knowledge
 
 **Priority:** P2
 
-**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** none in this repo; the upstream generator (r3dlex/superman `to-tickets` skill) is out of scope and linked, not duplicated. This slug's `Blocked by:` grammar cannot express cross-tracker or cross-repo prerequisites, so they are recorded here.
+**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** none in this repo; the upstream generator (r3dlex/superman `to-tickets` skill) is out of scope and linked, not duplicated. This slug's `Blocked by:` grammar cannot express cross-repo prerequisites (activation selectors match merged PRs in this repository's forge), so the upstream generator is recorded here in prose and linked, not duplicated.
 
 ## Why this ticket exists (rationale)
 
@@ -25,7 +25,9 @@ Both conversions needed dedicated normalization PRs after ticket statuses drifte
 
 ## Acceptance criteria
 
-- [ ] The retrospective template (TEMPLATE.md section 8) requires machine-valid `Blocked by:` tokens and the vocabulary-valid Status/Kind lines, with cross-tracker prerequisites in a labeled prose section.
-- [ ] This effort's tickets 01-07 use only vocabulary-valid Status/Kind lines and machine-valid `Blocked by:` tokens (verified in this PR's revision).
-- [ ] A generated or hand-written retrospective ticket that would need a non-vocabulary status or an invalid blocker token is refused by the template's checklist with the reason named.
-- [ ] The upstream `to-tickets` skill vocabulary fix is linked as an r3dlex/superman follow-up through Superman's own flow, not implemented here.
+- [x] The retrospective template (TEMPLATE.md section 8) requires machine-valid `Blocked by:` tokens and the vocabulary-valid Status/Kind lines, with cross-tracker prerequisites in a labeled prose section.
+- [x] This effort's tickets 01-07 use only vocabulary-valid Status/Kind lines and machine-valid `Blocked by:` tokens (verified in this PR's revision).
+- [x] A generated or hand-written retrospective ticket that would need a non-vocabulary status or an invalid blocker token is refused by the template's checklist with the reason named.
+- [x] The upstream `to-tickets` skill vocabulary fix is linked as an r3dlex/superman follow-up through Superman's own flow, not implemented here.
+
+Resolution (the spec PR that added this directory): AC1 and AC3 are satisfied by TEMPLATE.md section 8 in that same spec PR — the explicit Status/Kind vocabulary list and the refusal checklist item were added there, because a `ticket/crabify-retro-2027-01-07` PR may not edit other `.scratch/` files under G8. AC2 is satisfied by that revision: tickets 01-06 carry `Status: blocked` with named `spec/<branch>` activation selectors and this ticket is `resolved`. AC4 is the link in `retrospectives/README.md`; the upstream r3dlex/superman `to-tickets` vocabulary follow-up is tracked through Superman's own flow, not implemented here.

@@ -2,15 +2,15 @@
 
 **What to build:** Add a final retrospective phase to the Crabify orchestrator skill and the spec pipeline (spec section 5): every completed per-tool migration ends with a retrospective written from that migration's own `.scratch/<migration-slug>/retrospectives/TEMPLATE.md` copy, and the phase refuses to be skipped, the same way other phases refuse to be skipped. For a migration in an external repository, the retrospective lives in that repository's PR, and its concrete improvements are filed as tickets in a follow-up PR against r3dlex/rea-crabify (this repo) — not in the target repository's PR. To make retrospectives measurable without manual run-log archaeology, per-unit receipts record per-gate durations and the wall-clock time from unit start to green, so time-to-green can be computed from receipt and run records (run `createdAt`/`updatedAt`/`headSha`/`headBranch`/`conclusion`), with PR lifetime reported separately as cycle time.
 
-**Blocked by:** None
+**Blocked by:** spec/crabify-v0-skills-ready
 
-**Status:** ready-for-agent
+**Status:** blocked
 
 **Kind:** behavior
 
 **Priority:** P0
 
-**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** docs/tickets/07 (skills and generated plugins), docs/tickets/08 (spec lint and approval gate), and docs/tickets/04 (receipt schema — AC3 extends receipts). Implementation sequencing waits for these; this slug's `Blocked by:` grammar cannot express cross-tracker prerequisites, so they are recorded here rather than as invalid or self-colliding tokens. The spec change itself rides a spec-kind PR per docs/spec/flow.md when implemented.
+**Upstream v0 prerequisites (prose — the concrete list behind the activation selector):** docs/tickets/07 (skills and generated plugins), docs/tickets/08 (spec lint and approval gate), and docs/tickets/04 (receipt schema — AC3 extends receipts). Implementation sequencing waits for these. The machine-readable gate is the named activation selector in `Blocked by:` above: the ticket stays `Status: blocked` and unclaimable until the `spec/crabify-v0-skills-ready` spec-kind activation PR merges into main, and that activation PR verifies docs/tickets/04, 07 and 08 have landed. Bare cross-tracker numbers are invalid `Blocked by:` tokens (they collide with this slug's own tickets), so the concrete upstream list lives here in prose. The spec change itself rides a spec-kind PR per docs/spec/flow.md when implemented.
 
 ## Why this ticket exists (rationale)
 

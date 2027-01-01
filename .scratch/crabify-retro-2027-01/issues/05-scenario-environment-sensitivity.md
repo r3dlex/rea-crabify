@@ -2,15 +2,15 @@
 
 **What to build:** Extend the capture stage (docs/tickets/05) so each recorded scenario carries explicit, schema-validated sensitivity metadata fields: filesystem timestamp granularity, timing budgets and waits, load assumptions, and runner class. The scenario schema rejects a scenario with missing or undeclared sensitivity metadata deterministically (validation failure naming the missing field), and the faithful-stage guidance requires that characterisation tests either remove the sensitivity (for example setting mtimes explicitly instead of comparing against wall-clock start times) or record it as a known flake risk with the evidence, instead of discovering it as a CI-only failure later.
 
-**Blocked by:** None
+**Blocked by:** spec/crabify-v0-capture-ready
 
-**Status:** ready-for-agent
+**Status:** blocked
 
 **Kind:** behavior
 
 **Priority:** P1
 
-**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** docs/tickets/05 (capture and rea import — the stage this extends). This slug's `Blocked by:` grammar cannot express cross-tracker prerequisites, so they are recorded here.
+**Upstream v0 prerequisites (prose — the concrete list behind the activation selector):** docs/tickets/05 (capture and rea import — the stage this extends). The machine-readable gate is the named activation selector in `Blocked by:` above: the ticket stays `Status: blocked` and unclaimable until the `spec/crabify-v0-capture-ready` spec-kind activation PR merges into main, verifying that docs/tickets/04, 05 and 06 have landed. Bare cross-tracker numbers are invalid `Blocked by:` tokens, so the concrete upstream list lives here in prose.
 
 ## Why this ticket exists (rationale)
 

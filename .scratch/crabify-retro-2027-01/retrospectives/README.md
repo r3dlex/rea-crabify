@@ -11,3 +11,5 @@ The retrospective's concrete improvements are filed as Superman-layout tickets w
 - [TEMPLATE.md](TEMPLATE.md) — the reusable template and checklist, including the dependency-mutation guard checklist (lockfile immutability vs install-tree isolation; pnpm, cargo, uv, pip modes).
 
 The ticket set produced by the 2027-01-01 retrospectives lives in [the issues directory](../issues/) in the same PR (both repositories are r3dlex/rea-crabify here, so one PR carries both).
+
+Ticket 07 (ticket status vocabulary) is resolved by the spec PR that added this directory: [TEMPLATE.md](TEMPLATE.md) section 8 now pins the Status/Kind vocabulary and the refusal checklist item. The upstream r3dlex/superman `to-tickets` skill vocabulary follow-up is tracked through Superman's own flow (linked from the ticket), not duplicated here.
