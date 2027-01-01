@@ -12,7 +12,7 @@ env:
 jobs:
   gates:
     name: ${{ matrix.check }}
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 30
     env:
       HEAD_REF: ${{ github.head_ref || github.ref_name }}
@@ -53,6 +53,41 @@ jobs:
         if: always()
         with:
           name: superman-receipt-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}-${{ matrix.platform }}
+          path: .superman-ci/gates.json
+          include-hidden-files: true
+          if-no-files-found: warn
+  gates-fork:
+    name: gates-fork (${{ matrix.platform }})
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    timeout-minutes: 30
+    env:
+      HEAD_REF: ${{ github.head_ref || github.ref_name }}
+      SUPERMAN_LEG: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: "gates-fork (macos-arm64)"
+            platform: "macos-arm64"
+          - check: "gates-fork (linux-x64)"
+            platform: "linux-x64"
+          - check: "gates-fork (linux-arm64)"
+            platform: "linux-arm64"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/superman-bootstrap
+        with:
+          platform: ${{ matrix.platform }}
+      - run: exec superman doctor
+      - run: exec superman gate ci --affected --receipt .superman-ci/gates.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: superman-receipt-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}-fork-${{ matrix.platform }}
           path: .superman-ci/gates.json
           include-hidden-files: true
           if-no-files-found: warn

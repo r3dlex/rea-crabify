@@ -401,6 +401,150 @@
       "leg": "linux-arm64",
       "status": "unarmed",
       "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G3",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G3",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the repository is Rust-only, so the JavaScript and TypeScript unused-code checker knip has no package manifest to check; superman.config.json sets gates.knip.enabled=false and unused Rust code is caught by the clippy gate (cargo clippy --workspace --all-targets -- -D warnings)",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G7",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "top-level skills/ is reserved for crabify's own product skills, which generate the harness plugins (ticket 07); superman.config.json deliberately declares no superman skills configuration",
+      "decision": "PR#4"
     }
   ]
 }
