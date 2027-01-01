@@ -1,0 +1,406 @@
+{
+  "version": 1,
+  "delegations": [
+    {
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the macos-arm64 leg delegates to its result for the same commit and lockfile"
+    },
+    {
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the linux-arm64 leg delegates to its result for the same commit and lockfile"
+    },
+    {
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the macos-arm64 leg delegates to its result for the same commit and lockfile"
+    },
+    {
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the linux-arm64 leg delegates to its result for the same commit and lockfile"
+    }
+  ],
+  "declarations": [
+    {
+      "gate": "G5",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G4",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge push runs on main have no PR branch kind, so the G4 path policy cannot evaluate a PR kind; the path policy is enforced on every pull_request run"
+    },
+    {
+      "gate": "G5",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G4",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G5",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G9",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G12",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G5",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G4",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge push runs on main have no PR branch kind, so the G4 path policy cannot evaluate a PR kind; the path policy is enforced on every pull_request run"
+    },
+    {
+      "gate": "G5",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G4",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G5",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G9",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G12",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G5",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G4",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge push runs on main have no PR branch kind, so the G4 path policy cannot evaluate a PR kind; the path policy is enforced on every pull_request run"
+    },
+    {
+      "gate": "G5",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    },
+    {
+      "gate": "G4",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G5",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this Rust repository; jscpd gains a Rust corpus only through its own spec decision on the clone floors",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G6",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision",
+      "decision": "PR#4"
+    },
+    {
+      "gate": "G8",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G9",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G12",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json"
+    }
+  ]
+}
