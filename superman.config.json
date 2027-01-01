@@ -258,6 +258,11 @@
           "language": "rust",
           "status": "n/a",
           "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision"
+        },
+        {
+          "language": "ts",
+          "status": "n/a",
+          "reason": "mutation testing is not activated for the TypeScript archgate rule files; the archgate check (G1) is their behavior gate, and a TypeScript mutation engine is adopted through its own engine declaration and lock pin by a later spec decision"
         }
       ]
     }
