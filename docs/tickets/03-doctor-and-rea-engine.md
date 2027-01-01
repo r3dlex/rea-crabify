@@ -6,7 +6,7 @@
 
 **Blocked by:** 02
 
-**Status:** blocked
+**Status:** in review (implementation PR; merge waits on ticket 02 and ticket 01)
 
 **Kind:** behavior
 
