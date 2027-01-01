@@ -232,7 +232,7 @@ where
     E: std::error::Error + Send + Sync + 'static,
 {
     let config = ClientConfig::new(
-        ClientCapabilities::builder().build(),
+        ClientCapabilities::default(),
         Implementation::new(CRABIFY_CLIENT_NAME, env!("CARGO_PKG_VERSION")),
     );
     let running = config
