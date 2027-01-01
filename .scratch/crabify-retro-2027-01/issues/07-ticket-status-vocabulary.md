@@ -1,28 +1,31 @@
-# 07: Emit the Superman status vocabulary from generated tickets from the start
+# 07: Emit the Superman status vocabulary in crabify's retrospective ticket format and template
 
-**What to build:** When Crabify's to-tickets flow (tickets 08/09 area) generates tickets for a migration, emit only the Superman status vocabulary — blocked, ready-for-agent, resolved, post-v0 — and the kind vocabulary (behavior, refactor, knowledge, regression-test) with the Blocked by line computing the status, so adopting repositories never need a normalization PR.
+**What to build:** Retargeted to the components that actually exist in this repo: crabify's retrospective ticket format (this effort's `.scratch/<slug>/issues/` tickets) and the retrospective template (.scratch/crabify-retro-2027-01/retrospectives/TEMPLATE.md). Require that both emit only the Superman status vocabulary — blocked, ready-for-agent, resolved, post-v0 — and kind vocabulary (behavior, refactor, knowledge, regression-test), with machine-valid `Blocked by:` tokens (bare IDs within the same slug, `spec/<branch>` selectors, or `None`) and cross-tracker prerequisites documented in a labeled prose section. The upstream `to-tickets` skill in r3dlex/superman is the real ticket generator for building Crabify itself (docs/spec/flow.md); vocabulary drift there is filed through Superman's own flow, not this repo — linked here, not duplicated.
 
-**Blocked by:** 08 (spec lint and approval gate), 09 (ledger and plan)
+**Blocked by:** None
 
-**Status:** blocked
+**Status:** ready-for-agent
 
 **Kind:** knowledge
 
 **Priority:** P2
 
+**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** none in this repo; the upstream generator (r3dlex/superman `to-tickets` skill) is out of scope and linked, not duplicated. This slug's `Blocked by:` grammar cannot express cross-tracker or cross-repo prerequisites, so they are recorded here.
+
 ## Why this ticket exists (rationale)
 
-Both conversions needed dedicated normalization PRs after ticket statuses drifted from the allowed vocabulary: agy PR #37 normalized 14 ticket statuses, and the vibe repo normalized blocked ticket Status lines in PR #44. The drift cost review cycles in both repos; generating the vocabulary correctly from the start removes the class of error.
+Both conversions needed dedicated normalization PRs after ticket statuses drifted from the allowed vocabulary: agy PR #37 normalized 14 ticket statuses, and the vibe repo normalized blocked ticket Status lines in PR #44. This PR's own first draft also used invalid, self-referential `Blocked by:` tokens (caught in independent review) — the drift class is real in both directions. Documentation and template guidance in this repo can pin the vocabulary for everything crabify's retrospective flow produces.
 
 ## Evidence
 
 - r3dlex/opencode-agy-rust-agent PR #37 (normalize 14 ticket statuses to the allowed vocabulary, open at snapshot time).
 - r3dlex/opencode-mistral-vibe-agent PR #44 (normalize blocked ticket Status lines to the claimable bare value, merged 2026-12-30).
-- ~/Ws/superman docs/agents/issue-tracker.md (Status is blocked, ready-for-agent, resolved or post-v0, no other value; Kind is behavior, refactor, knowledge or regression-test).
+- r3dlex/superman docs/agents/issue-tracker.md (Status is blocked, ready-for-agent, resolved or post-v0, no other value; Kind is behavior, refactor, knowledge or regression-test) and src/gates/traceability.ts (the machine grammar for `Blocked by:` tokens and status/blocker agreement).
 - .scratch/crabify-retro-2027-01/retrospectives/2027-01-01-opencode-agy-rust-agent.md, "What did not go well" (status vocabulary drift).
 
 ## Acceptance criteria
 
-- [ ] Generated ticket files carry only vocabulary-valid Status and Kind lines, with Blocked by computing the status per the issue-tracker rules.
-- [ ] A generated ticket that would need a non-vocabulary status fails generation with the reason, instead of emitting drift.
-- [ ] The generator's own tests pin the vocabulary so a future edit cannot reintroduce drift silently.
+- [ ] The retrospective template (TEMPLATE.md section 8) requires machine-valid `Blocked by:` tokens and the vocabulary-valid Status/Kind lines, with cross-tracker prerequisites in a labeled prose section.
+- [ ] This effort's tickets 01-07 use only vocabulary-valid Status/Kind lines and machine-valid `Blocked by:` tokens (verified in this PR's revision).
+- [ ] A generated or hand-written retrospective ticket that would need a non-vocabulary status or an invalid blocker token is refused by the template's checklist with the reason named.
+- [ ] The upstream `to-tickets` skill vocabulary fix is linked as an r3dlex/superman follow-up through Superman's own flow, not implemented here.

@@ -5,7 +5,7 @@ Copy this file to `.scratch/<migration-slug>/retrospectives/YYYY-MM-DD-<tool>.md
 ## 1. Scope, method and evidence base
 
 - What conversion or migration, which repo, which date range.
-- What evidence was read (PR/issue/run snapshots with their timestamps, local checkouts and paths, git history, review comments) and what was not accessible.
+- What evidence was read (PR/issue/run snapshots with their timestamps, local checkouts identified by repository name, git history, review comments) and what was not accessible. Use repository identifiers, not workstation paths, in the published document.
 - State the discipline used: **facts** (verified against a named source), **inferred root causes** (marked as inference), **unknowns** (listed, not guessed).
 
 ## 2. How much of the work actually used Crabify
@@ -19,16 +19,17 @@ Copy this file to `.scratch/<migration-slug>/retrospectives/YYYY-MM-DD-<tool>.md
 
 ## 4. What did not go well
 
-- Specific, evidence-linked items: CI failure counts and recurring messages, flaky tests, long-lived PRs, merge refusals, rework chains, tracker drift.
+- Specific, evidence-linked items: CI failure counts and recurring messages (distinguish sampled CI logs from spec/ticket notes), flaky tests, long-lived PRs, merge refusals, rework chains, tracker drift, closed/superseded PRs, and whether any reverts occurred.
 
 ## 5. Root causes
 
-- Marked as inference. Separate environment/provisioning causes from process causes from missing-tooling causes.
+- Marked as inference. Separate environment/provisioning causes from process causes from missing-tooling causes, and attribute each to the repository it actually describes.
 
 ## 6. Time to green: method and missing data
 
-- State the measurement method (for example PR lifetime = mergedAt - createdAt, plus run conclusions) and its limits.
-- Note missing data: unsampled logs, missing per-head timestamps, gates that never went green.
+- Define **time to green** from workflow run records: match runs to PRs by `headBranch` + `event` within the window [PR createdAt, mergedAt/closedAt] (time-windowing disambiguates reused branch names), then compute time to first green (first successful run's `updatedAt` minus PR `createdAt`) and time to final head green (last successful run's `updatedAt` minus PR `createdAt`), using each run's `createdAt`/`updatedAt`/`headSha`/`headBranch`/`conclusion`.
+- Report **PR lifetime** (`mergedAt - createdAt`) separately as **cycle time**: post-green review/merge wait is not CI delay, and a long lifetime with fast green means review latency, not CI problems.
+- Note missing data: unsampled logs, runs that never went green, job-level (not run-level) durations.
 
 ## 7. Incidents during the work
 
@@ -36,23 +37,26 @@ Record any incident that affected the work, with facts, impact, root cause and l
 
 ### Dependency-mutation guard checklist (added 2027-01-01 after the shared-checkout pnpm incident)
 
-- [ ] Did every install, build or update command run inside the agent's own per-task worktree, never in a shared main checkout?
-- [ ] Was the lockfile frozen for the package manager in use? Use the matching mode:
+Two distinct properties are required — **lockfile immutability** (the lockfile cannot be rewritten) and **install-tree isolation** (the installed dependency tree — node_modules, site-packages, target/ — cannot be mutated in a shared checkout). One does not imply the other; the 2027-01-01 incident removed installed dependencies while the lockfile stayed unchanged.
 
-| Package manager | Frozen / locked mode | Refuses |
-|---|---|---|
-| pnpm | `--frozen-lockfile` (`--offline` only together with it — `--offline` alone merely disables network access and does not keep the lockfile unchanged) | any lockfile change |
-| cargo | `--locked` (or `--frozen` = locked + offline) | any Cargo.lock change / network |
-| uv | `--locked` (assert lock unchanged) or `--frozen` (use lock as-is) | any lockfile change |
-| pip | install only from hashed requirements with `--require-hashes` | anything not pinned with a hash |
+- [ ] Did every install, build or update command run inside the agent's own per-task worktree (with a per-worktree virtualenv for Python), never in a shared main checkout?
+- [ ] Was the lockfile frozen for the package manager in use? Use the matching mode, and know what each mode does and does not refuse:
+
+| Package manager | Lockfile mode | What it refuses | What it does not prevent |
+|---|---|---|---|
+| pnpm | `--frozen-lockfile` (`--offline` only together with it — `--offline` alone merely disables network access) | any `pnpm-lock.yaml` change | removal/rewrite of `node_modules` (e.g. under `--prod` or a different lockfile); add `--ignore-scripts` where appropriate |
+| cargo | `--locked` (`--frozen` = `--locked` + `--offline`) | any `Cargo.lock` change; `--frozen` also refuses network | mutation of a shared `target/` — use a per-worktree target dir |
+| uv | `uv sync --locked` / `uv run --locked` (assert `uv.lock` unchanged, fail on drift); add `--offline` when offline | `uv.lock` drift on project commands (`uv sync`, `uv run`, `uv export`) | `uv --frozen` skips lockfile checks and silently ignores `pyproject.toml`/`uv.lock` drift — it does not refuse; it also does not imply `--offline`; neither flag applies to `uv pip install` (use `--require-hashes`/`--no-deps` there) |
+| pip | `pip install --require-hashes -r <file>` | anything not pinned with a hash in the requirements file | no lockfile is frozen and a shared virtualenv can still be mutated — requires a per-worktree venv; `--no-deps` for closed hashed files; `--no-index --find-links` for offline |
 
 - [ ] Required: a pre-command guard or an agent rule that refuses dependency-mutating commands in a shared main checkout is in place for this migration. If it is absent, file the improvement ticket before work continues (upstream proposal for the same guard: r3dlex/superman PR #336).
-- [ ] If an incident happened anyway: record what ran, where, the impact, the root cause, and link the improvement ticket.
-- [ ] Treat any tree restored by copying from another checkout as untrusted until re-verified against its lockfile.
+- [ ] If an incident happened anyway: record what ran, where (repository identifier, not workstation path), the impact, the root cause, and link the improvement ticket.
+- [ ] Treat any tree restored by copying from another checkout as untrusted until re-verified against its lockfile — re-verify read-only or in a fresh worktree, never by re-running a mutating install in the shared checkout.
 
 ## 8. Concrete Crabify changes
 
-- One Superman-layout ticket per concrete improvement under `.scratch/<slug>/issues/` in the retrospective PR, each with priority (P0/P1/P2), rationale, evidence links, acceptance criteria and dependencies.
+- One Superman-layout ticket per concrete improvement, each with priority (P0/P1/P2), rationale, evidence links, acceptance criteria and dependencies. For a migration in an external repository, the retrospective lives in that repository's PR, and the improvement tickets are filed in a follow-up PR against **r3dlex/rea-crabify** (this repo) — not in the target repository's PR.
+- Use machine-valid `Blocked by:` tokens for the ticket's own tracker (bare IDs within the same `.scratch/<slug>/issues/`, `spec/<branch>` selectors, or `None`); document cross-tracker prerequisites (for example `docs/tickets/NN`) in a labeled prose section, because the blocker grammar cannot express them.
 - Order the tickets with the improvements most important before the next planned migration first.
 - Link existing tickets or PRs where an improvement is already tracked; do not duplicate them.
 

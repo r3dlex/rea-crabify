@@ -1,14 +1,16 @@
 # 05: Record environment sensitivity in captured scenarios so faithful tests do not inherit flakes
 
-**What to build:** Extend the capture stage (ticket 05) so each recorded scenario carries its environment sensitivity: filesystem timestamp granularity, timing budgets and waits, load assumptions, and runner class. The faithful-stage guidance then requires that characterisation tests either remove the sensitivity (for example setting mtimes explicitly instead of comparing against wall-clock start times) or record it as a known flake risk with the evidence, instead of discovering it as a CI-only failure later.
+**What to build:** Extend the capture stage (docs/tickets/05) so each recorded scenario carries explicit, schema-validated sensitivity metadata fields: filesystem timestamp granularity, timing budgets and waits, load assumptions, and runner class. The scenario schema rejects a scenario with missing or undeclared sensitivity metadata deterministically (validation failure naming the missing field), and the faithful-stage guidance requires that characterisation tests either remove the sensitivity (for example setting mtimes explicitly instead of comparing against wall-clock start times) or record it as a known flake risk with the evidence, instead of discovering it as a CI-only failure later.
 
-**Blocked by:** 05 (capture and rea import)
+**Blocked by:** None
 
-**Status:** blocked
+**Status:** ready-for-agent
 
 **Kind:** behavior
 
 **Priority:** P1
+
+**Upstream v0 prerequisites (prose — outside this slug's blocker grammar):** docs/tickets/05 (capture and rea import — the stage this extends). This slug's `Blocked by:` grammar cannot express cross-tracker prerequisites, so they are recorded here.
 
 ## Why this ticket exists (rationale)
 
@@ -22,7 +24,7 @@ Both conversions lost days to flakes that were environment assumptions baked int
 
 ## Acceptance criteria
 
-- [ ] Each captured scenario records timestamp granularity, timing budgets, load assumptions and runner class in its evidence.
+- [ ] Red first: a schema validation test asserting a scenario without sensitivity metadata is rejected with the missing field named fails today (no such schema field exists) and passes once the metadata lands.
+- [ ] Each captured scenario records timestamp granularity, timing budgets, load assumptions and runner class as explicit schema fields; a scenario missing any field fails validation deterministically with the field named.
 - [ ] The faithful-stage guidance requires removing or recording each sensitivity before the faithful unit is accepted, with the deflake pattern (explicit mtimes, finally-cleanup, surfaced rejections) as the named examples.
-- [ ] A scenario whose test would be environment-sensitive fails capture review with the reason named, instead of passing silently.
 - [ ] Raising a timing budget to make a test pass is refused unless a spec-flow contract amendment records the before/after evidence.
