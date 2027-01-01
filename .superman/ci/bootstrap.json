@@ -1,0 +1,11 @@
+{
+  "policyInputs": [
+    ".superman/ci/mutation-delegations.json",
+    ".superman/ci/mutation-dispositions.json",
+    ".superman/ci/tool-assets.json",
+    ".superman/comment-baselines.json",
+    "biome.json",
+    "superman.config.json",
+    "superman.lock.json"
+  ]
+}
