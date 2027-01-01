@@ -2,7 +2,7 @@
 
 - **Status:** draft for the first spec PR (branch `spec/crabify-v0`)
 - **Repo:** `r3dlex/rea-crabify` · **crate and binary:** `crabify` · **licence:** MIT
-- **Owner and only merger:** André Burgstahler (r3dlex)
+- **Owner:** André Burgstahler (r3dlex) · **Merges:** André, or an agent acting as the review identity under `docs/agents/review-identity.md`
 - **Date:** 2026-12-07 (Europe/Berlin)
 
 > One-line pitch: *crabify turns working software, source or specs into idiomatic Rust, and proves it still behaves the same.*
@@ -401,8 +401,9 @@ crate's licence reflects it. See [DISCLAIMER.md](../../DISCLAIMER.md). Not legal
 crabify is developed through **r3dlex/superman** and Matt Pocock's skills:
 `to-spec` → this spec PR (spec, ADRs **and** Archgate rules land together, before any
 code) → `to-tickets` → per ticket: `tdd` (red test first) → `implement` → `code-review`
-→ PR → André merges. See [flow.md](flow.md). All specs, tickets and research notes live
-in this repo.
+→ PR → merged by André, or an agent acting as the review identity under
+`docs/agents/review-identity.md`. See [flow.md](flow.md). All specs, tickets and
+research notes live in this repo.
 
 ## 15. CI and release (ADR 0012, 0013)
 

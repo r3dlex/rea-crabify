@@ -35,8 +35,18 @@
         "botLogin": "r3dlex-superman-bot[bot]",
         "installationOwner": "r3dlex",
         "repos": [
+          "r3dlex/agora-workspace",
           "r3dlex/ai-tool-workspace",
+          "r3dlex/air-workspace",
+          "r3dlex/draw-workspace",
+          "r3dlex/legiox-workspace",
+          "r3dlex/obra-workspace",
+          "r3dlex/opencode-agy-rust-agent",
+          "r3dlex/opencode-mistral-vibe-agent",
+          "r3dlex/personal-workspace",
           "r3dlex/rea-crabify",
+          "r3dlex/rib-bug-tracking",
+          "r3dlex/rib-workspace",
           "r3dlex/superman"
         ]
       }
@@ -200,6 +210,11 @@
       "-D",
       "warnings"
     ],
+    "lintStaged": [
+      "node",
+      "-e",
+      "require('node:child_process').execFileSync('cargo',['clippy','--workspace','--all-targets','--','-D','warnings'],{stdio:'inherit'})"
+    ],
     "test": [
       "cargo",
       "test",
@@ -229,8 +244,27 @@
         },
         "json": {
           "kind": "builtin"
+        },
+        "rust": {
+          "status": "n/a",
+          "reason": "the Rust skeleton still carries documentation comments that a ticket must resolve first; the reviewed rustc-based external comment source replaces this n/a in the same ticket that cleans them"
         }
       }
+    },
+    "mutation": {
+      "enabled": false,
+      "engines": [
+        {
+          "language": "rust",
+          "status": "n/a",
+          "reason": "mutation testing is not activated for this Rust repository; the cargo test suite is the behavior gate, and a per-language mutation engine is adopted through its own engine declaration and lock pin by a later spec decision"
+        },
+        {
+          "language": "ts",
+          "status": "n/a",
+          "reason": "mutation testing is not activated for the TypeScript archgate rule files; the archgate check (G1) is their behavior gate, and a TypeScript mutation engine is adopted through its own engine declaration and lock pin by a later spec decision"
+        }
+      ]
     }
   },
   "affected": {

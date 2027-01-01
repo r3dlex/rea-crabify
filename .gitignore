@@ -3,3 +3,5 @@
 .crabify/cache/
 .DS_Store
 .archgate/rules.d.ts
+
+.superman-ci/
