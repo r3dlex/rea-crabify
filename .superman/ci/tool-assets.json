@@ -1,0 +1,55 @@
+{
+  "archgate": {
+    "version": "0.63.0",
+    "status": "accepted",
+    "approval": "Adapted from r3dlex/superman .superman/ci/tool-assets.json at commit c326803 (URLs and digests unchanged; the denort section and the deno digests array are omitted because this repository has no deno-bootstrap runtime; source sha256 d5c720ba86b9ed62cb47077670a93fe8becdc94a8f81833d30acb9f305135cda). tool pins update 2026-12-13 (spec decision 2, .scratch/tool-pins-2026-12/spec.md; Andre approved exact archive sha256 df4947b90150fe5e19fc6eb636892e61ece6a0af279a485163c09577ae30d08a; linux-arm64 self-build of archgate/cli 22df2f144b410c8519b8fca4c4a41829376c2e15 in node:26-bookworm@sha256:b355f0cc26c413eda7a4e04be3d14a992b5aa37ee2a5d772f626f01f77c47255 with checksum-verified Bun 1.4.5, upstream suite 3048 pass / 42 skip / 0 fail; upstream v0.63.0 darwin-arm64/linux-x64 archive digests verified against release .sha256 files 2026-12-13)",
+    "sourceCommit": "22df2f144b410c8519b8fca4c4a41829376c2e15",
+    "darwin-arm64": {
+      "url": "https://github.com/archgate/cli/releases/download/v0.63.0/archgate-darwin-arm64.tar.gz",
+      "sha256": "96df56739d237ef80952ea6702d926e2b5462cb98708d7c7689b7057046d1310"
+    },
+    "linux-x64": {
+      "url": "https://github.com/archgate/cli/releases/download/v0.63.0/archgate-linux-x64.tar.gz",
+      "sha256": "cafbb67308b06df13a03c6e5409026de9694d2092de439613d5946198fad1cd1"
+    },
+    "linux-arm64": {
+      "url": "https://github.com/r3dlex/superman/releases/download/archgate-v0.63.0-linux-arm64/archgate-linux-arm64.tar.gz",
+      "sha256": "df4947b90150fe5e19fc6eb636892e61ece6a0af279a485163c09577ae30d08a",
+      "binarySha256": "a029e324126ae2e2635a50fb6d8715ab1e1d4b6c5f8ec070a77d6d4c080e285d"
+    }
+  },
+  "trivy": {
+    "version": "0.77.0",
+    "status": "accepted",
+    "approval": "Adapted from r3dlex/superman .superman/ci/tool-assets.json at commit c326803 (URLs and digests unchanged; the denort section and the deno digests array are omitted because this repository has no deno-bootstrap runtime; source sha256 d5c720ba86b9ed62cb47077670a93fe8becdc94a8f81833d30acb9f305135cda). gate1-preparation.md#4 (Gate 1 PR #1 merge 209963d, ADR 0009; upstream v0.77.0 linux-x64 and darwin-arm64 archive digests verified against trivy_0.77.0_checksums.txt 2026-12-13 (tool pins update))",
+    "linux-x64": {
+      "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz",
+      "sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+    },
+    "darwin-arm64": {
+      "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-ARM64.tar.gz",
+      "sha256": "83a0ed9b360e31c07b9bdfed3dadea01136f83fbe3b7f6f57112b2aa033783c5"
+    }
+  },
+  "deno": {
+    "version": "2.9.9",
+    "status": "accepted",
+    "approval": "Adapted from r3dlex/superman .superman/ci/tool-assets.json at commit c326803 (URLs and digests unchanged; the denort section and the deno digests array are omitted because this repository has no deno-bootstrap runtime; source sha256 d5c720ba86b9ed62cb47077670a93fe8becdc94a8f81833d30acb9f305135cda). tool pins update 2026-12-13 (spec decision 1, .scratch/tool-pins-2026-12/spec.md; candidate record .scratch/tool-pins-2026-12/deno-2.9.9-artifact-candidate.md)",
+    "sourceCommit": "2dd4b99cebf52880ce1a8549fb4bdb2b5850335f",
+    "darwin-arm64": {
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-aarch64-apple-darwin.zip",
+      "sha256": "09a92f9c78ae8f6215631156dd5585f038aa81f9e20d185d6f8a7dcfe925e17f",
+      "binarySha256": "ae2721a7c8ab143131475fe3c28f36ac8b8a0fc0570821cb441e39e2f9e7f98d"
+    },
+    "linux-x64": {
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-unknown-linux-gnu.zip",
+      "sha256": "96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909",
+      "binarySha256": "db2a5857522380eb5181819a52be76d0d2dec03145873e0da95a322bf9ebd730"
+    },
+    "linux-arm64": {
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-aarch64-unknown-linux-gnu.zip",
+      "sha256": "038787cef2029b4c8260abfea17bbfd7b7af2d62e023d4d629d0006848c36df1",
+      "binarySha256": "f09244447cc8b457198f4979fd1533b7ad6d65816ac5260aecbe8d1d508e12a5"
+    }
+  }
+}
