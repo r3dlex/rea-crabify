@@ -2,6 +2,18 @@
 
 use std::fs;
 
+mod test_support;
+
+use test_support::FakeEngine;
+
+fn run<I, S>(args: I) -> crabify::Outcome
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    crabify::run_with_engine(args, &FakeEngine::available())
+}
+
 fn init_args<'a>(
     root: &'a str,
     kind: &'a str,
@@ -27,7 +39,7 @@ fn init_args<'a>(
 fn init_source_writes_golden_files() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_str().unwrap();
-    let out = crabify::run([
+    let out = run([
         "-C",
         root,
         "init",
@@ -66,7 +78,7 @@ fn init_source_writes_golden_files() {
 fn init_without_basis_is_usage_error_and_creates_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_str().unwrap();
-    let out = crabify::run([
+    let out = run([
         "-C",
         root,
         "init",
@@ -85,12 +97,12 @@ fn init_without_basis_is_usage_error_and_creates_nothing() {
 fn init_refuses_existing_crabify_unless_forced() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_str().unwrap();
-    let first = crabify::run(init_args(root, "source", ".", "own-code", "first"));
+    let first = run(init_args(root, "source", ".", "own-code", "first"));
     assert_eq!(first.code, 0, "stderr: {}", first.stderr);
     let marker = dir.path().join(".crabify").join("keep.txt");
     fs::write(&marker, "keep").unwrap();
 
-    let refused = crabify::run(init_args(root, "source", ".", "own-code", "second"));
+    let refused = run(init_args(root, "source", ".", "own-code", "second"));
     assert_eq!(refused.code, 2);
     assert!(
         refused.stderr.contains(".crabify"),
@@ -101,7 +113,7 @@ fn init_refuses_existing_crabify_unless_forced() {
         fs::read_to_string(dir.path().join(".crabify").join("authorisation.toml")).unwrap();
     assert!(before.contains("first"));
 
-    let forced = crabify::run([
+    let forced = run([
         "-C",
         root,
         "init",
@@ -125,10 +137,10 @@ fn init_json_overwrite_error_is_single_json_document_on_stdout() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_str().unwrap();
     assert_eq!(
-        crabify::run(init_args(root, "source", ".", "own-code", "first")).code,
+        run(init_args(root, "source", ".", "own-code", "first")).code,
         0
     );
-    let refused = crabify::run([
+    let refused = run([
         "-C",
         root,
         "--json",
@@ -155,7 +167,7 @@ fn init_json_overwrite_error_is_single_json_document_on_stdout() {
 
 #[test]
 fn unknown_command_with_json_emits_json_error() {
-    let out = crabify::run(["--json", "frobnicate"]);
+    let out = run(["--json", "frobnicate"]);
     assert_eq!(out.code, 2);
     let error: serde_json::Value = serde_json::from_str(&out.stdout).unwrap();
     assert_eq!(error["error"]["code"], "usage");
@@ -166,7 +178,7 @@ fn unknown_command_with_json_emits_json_error() {
 fn json_after_double_dash_is_not_json_mode() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_str().unwrap();
-    let out = crabify::run(["-C", root, "init", "--", "--json"]);
+    let out = run(["-C", root, "init", "--", "--json"]);
     assert_eq!(out.code, 2);
     assert_eq!(out.stdout, "");
     assert_ne!(out.stderr, "");
@@ -178,7 +190,7 @@ fn init_binary_and_spec_record_kind_with_project_root() {
     let dir = tempfile::tempdir().unwrap();
     fs::write(dir.path().join("prog.bin"), b"binary").unwrap();
     let root = dir.path().to_str().unwrap();
-    let binary = crabify::run([
+    let binary = run([
         "init",
         "--json",
         "-C",
@@ -202,7 +214,7 @@ fn init_binary_and_spec_record_kind_with_project_root() {
     let spec_dir = tempfile::tempdir().unwrap();
     fs::write(spec_dir.path().join("spec.md"), b"# spec").unwrap();
     let spec_root = spec_dir.path().to_str().unwrap();
-    let spec = crabify::run([
+    let spec = run([
         "init",
         "-C",
         spec_root,
@@ -224,7 +236,7 @@ fn init_binary_and_spec_record_kind_with_project_root() {
 fn init_rejects_unknown_source_language() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_str().unwrap();
-    let out = crabify::run([
+    let out = run([
         "-C",
         root,
         "init",
@@ -271,7 +283,7 @@ fn init_requires_existing_matching_input_path() {
         ],
     ];
     for args in cases {
-        let out = crabify::run(&args);
+        let out = run(&args);
         assert_eq!(out.code, 2, "args {args:?} stderr: {}", out.stderr);
         assert!(
             !dir.path().join(".crabify").exists(),
@@ -285,7 +297,7 @@ fn init_rejects_language_for_binary_and_blank_statement() {
     let dir = tempfile::tempdir().unwrap();
     fs::write(dir.path().join("prog.bin"), b"binary").unwrap();
     let root = dir.path().to_str().unwrap();
-    let out = crabify::run([
+    let out = run([
         "-C",
         root,
         "init",
@@ -302,7 +314,7 @@ fn init_rejects_language_for_binary_and_blank_statement() {
     assert_eq!(out.code, 2);
     assert!(out.stderr.contains("--language"), "stderr: {}", out.stderr);
 
-    let blank = crabify::run(init_args(root, "source", ".", "own-code", "   "));
+    let blank = run(init_args(root, "source", ".", "own-code", "   "));
     assert_eq!(blank.code, 2);
     assert!(
         blank.stderr.contains("--statement"),
@@ -316,7 +328,7 @@ fn init_rejects_language_for_binary_and_blank_statement() {
 fn init_quiet_and_verbose_control_human_output() {
     let quiet_dir = tempfile::tempdir().unwrap();
     let quiet_root = quiet_dir.path().to_str().unwrap();
-    let quiet = crabify::run([
+    let quiet = run([
         "-C",
         quiet_root,
         "--quiet",
@@ -335,7 +347,7 @@ fn init_quiet_and_verbose_control_human_output() {
 
     let verbose_dir = tempfile::tempdir().unwrap();
     let verbose_root = verbose_dir.path().to_str().unwrap();
-    let verbose = crabify::run([
+    let verbose = run([
         "-C",
         verbose_root,
         "--verbose",
@@ -366,7 +378,7 @@ fn init_force_refuses_symlinks() {
     let outside = dir.path().join("outside.txt");
     fs::write(&outside, "secret").unwrap();
     symlink(&outside, project.join("config.toml")).unwrap();
-    let refused = crabify::run([
+    let refused = run([
         "-C",
         root,
         "init",
@@ -392,7 +404,7 @@ fn init_force_refuses_symlinks() {
     let real = link_dir.path().join("real");
     fs::create_dir_all(&real).unwrap();
     symlink(&real, link_dir.path().join(".crabify")).unwrap();
-    let refused_link = crabify::run([
+    let refused_link = run([
         "-C",
         link_root,
         "init",

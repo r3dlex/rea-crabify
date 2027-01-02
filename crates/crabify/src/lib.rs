@@ -7,6 +7,10 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+pub mod engine;
+
+use engine::{Engine, EngineError, NodeInfo, Probe, probe_process_version};
+
 /// The crate version, as printed by `crabify --version`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -21,6 +25,8 @@ pub struct Outcome {
     /// Text for standard error.
     pub stderr: String,
 }
+
+const MANUAL_PATH: &str = "docs/spec/cli.md";
 
 const LANGUAGES: [&str; 11] = [
     "c",
@@ -100,6 +106,54 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     Init(InitArgs),
+    Doctor,
+    Engine(EngineArgs),
+    Capture(CaptureArgs),
+    Receipt(ReceiptArgs),
+}
+
+#[derive(Args)]
+struct EngineArgs {
+    #[command(subcommand)]
+    action: EngineAction,
+}
+
+#[derive(Subcommand)]
+enum EngineAction {
+    Status,
+    Probe,
+}
+
+#[derive(Args)]
+struct CaptureArgs {
+    #[command(subcommand)]
+    action: CaptureAction,
+}
+
+#[derive(Subcommand)]
+enum CaptureAction {
+    Run {
+        #[arg(value_name = "SCENARIO_TOML")]
+        scenario: PathBuf,
+    },
+}
+
+#[derive(Args)]
+struct ReceiptArgs {
+    #[command(subcommand)]
+    action: ReceiptAction,
+}
+
+#[derive(Subcommand)]
+enum ReceiptAction {
+    Build {
+        #[arg(value_name = "UNIT")]
+        unit: String,
+    },
+    Verify {
+        #[arg(value_name = "UNIT")]
+        unit: String,
+    },
 }
 
 #[derive(Args)]
@@ -155,6 +209,7 @@ struct StateJson {
 enum InitError {
     Usage(String),
     Io(String),
+    Engine(Outcome),
 }
 
 impl InitError {
@@ -162,6 +217,7 @@ impl InitError {
         match self {
             Self::Usage(message) => emit_error(2, "usage", &message, json),
             Self::Io(message) => emit_error(3, "io", &message, json),
+            Self::Engine(outcome) => outcome,
         }
     }
 }
@@ -173,6 +229,17 @@ where
     I: IntoIterator<Item = S>,
     S: AsRef<str>,
 {
+    run_with_engine(args, &engine::RealEngine)
+}
+
+/// Run the CLI with `args` (without the program name) against an injected
+/// engine, so tests can drive every command deterministically.
+pub fn run_with_engine<I, S, E>(args: I, engine: &E) -> Outcome
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+    E: engine::Engine + ?Sized,
+{
     let args: Vec<String> = args.into_iter().map(|a| a.as_ref().to_owned()).collect();
     let json_on_error = wants_json(&args);
     let mut command_line = vec!["crabify".to_owned()];
@@ -182,7 +249,11 @@ where
     }
     match Cli::try_parse_from(command_line) {
         Ok(cli) => match &cli.command {
-            Command::Init(init) => run_init(&cli, init),
+            Command::Init(init) => run_init(&cli, init, engine),
+            Command::Doctor => run_doctor(&cli, engine),
+            Command::Engine(args) => run_engine(&cli, args, engine),
+            Command::Capture(args) => run_capture(&cli, args, engine),
+            Command::Receipt(args) => run_receipt(&cli, args, engine),
         },
         Err(error) => clap_error(&error, json_on_error),
     }
@@ -648,15 +719,369 @@ fn finish_init(root: &Path, project_dir: &Path, json: bool, quiet: bool, verbose
     }
 }
 
-fn run_init(cli: &Cli, args: &InitArgs) -> Outcome {
+fn run_init<E: Engine + ?Sized>(cli: &Cli, args: &InitArgs, engine: &E) -> Outcome {
     let json = cli.json;
-    match run_init_result(cli, args) {
+    match run_init_result(cli, args, engine) {
         Ok((root, project_dir)) => finish_init(&root, &project_dir, json, cli.quiet, cli.verbose),
         Err(error) => error.into_outcome(json),
     }
 }
 
-fn run_init_result(cli: &Cli, args: &InitArgs) -> Result<(PathBuf, PathBuf), InitError> {
+fn run_doctor<E: Engine + ?Sized>(cli: &Cli, engine: &E) -> Outcome {
+    let json = cli.json;
+    if let Err(outcome) = preflight(engine, json) {
+        return outcome;
+    }
+    let root = match resolve_project_root(cli.project.as_deref()) {
+        Ok(root) => root,
+        Err(error) => return error.into_outcome(json),
+    };
+    let report = doctor_report(engine, &root);
+    if json {
+        let stdout = format!(
+            "{}\n",
+            serde_json::to_string(&report)
+                .unwrap_or_else(|_| "{\"error\":{\"code\":\"error\"}}".to_owned())
+        );
+        Outcome {
+            code: 0,
+            stdout,
+            stderr: String::new(),
+        }
+    } else {
+        let rea = &report["rea"];
+        let node = &report["node"];
+        let reachable = if rea["mcp_reachable"] == serde_json::Value::Bool(true) {
+            "reachable"
+        } else {
+            "unreachable"
+        };
+        let stdout = format!(
+            "crabify: rea {} (pin {}, range {}, mcp {reachable}), node {}, tools {}\n",
+            rea["version"].as_str().unwrap_or("unknown"),
+            rea["pin"].as_str().unwrap_or("unknown"),
+            rea["range"].as_str().unwrap_or("unknown"),
+            node["version"].as_str().unwrap_or("unknown"),
+            report["rea_tools"].as_array().map_or(0, Vec::len),
+        );
+        Outcome {
+            code: 0,
+            stdout,
+            stderr: String::new(),
+        }
+    }
+}
+
+fn doctor_report<E: Engine + ?Sized>(engine: &E, root: &Path) -> serde_json::Value {
+    let mcp = engine.mcp_probe();
+    let rea_tools = match &mcp {
+        Ok(probe) => probe.tools.clone(),
+        Err(_) => Vec::new(),
+    };
+    let node = engine.node();
+    let rea = engine.rea();
+    let node_value = match node.found() {
+        Some(info) => serde_json::json!({"version": info.version, "path": info.path}),
+        None => serde_json::json!({"available": false}),
+    };
+    let rea_value = match rea.found() {
+        Some(info) => serde_json::json!({
+            "version": info.version,
+            "pin": engine::rea_pin::REA_PIN,
+            "range": format!(
+                ">={},<{}",
+                engine::rea_pin::REA_MIN_INCLUSIVE,
+                engine::rea_pin::REA_MAX_EXCLUSIVE
+            ),
+            "path": info.path,
+            "mcp_reachable": mcp.is_ok(),
+        }),
+        None => serde_json::json!({"available": false, "mcp_reachable": false}),
+    };
+    let harnesses = harness_markers(root);
+    let rustc = match probe_process_version("rustc", &["--version"]) {
+        Probe::Found((version, path)) => serde_json::json!({"version": version, "path": path}),
+        Probe::NotFound => serde_json::json!({"available": false}),
+    };
+    let optional_tools = [
+        ("c2rust", "c2rust", &["--version"][..]),
+        ("cargo-fuzz", "cargo-fuzz", &["--version"][..]),
+        ("miri", "cargo", &["miri", "--version"][..]),
+        ("kani", "kani", &["--version"][..]),
+    ]
+    .into_iter()
+    .map(|(name, program, arguments)| {
+        let probed = match probe_process_version(program, arguments) {
+            Probe::Found((version, path)) => {
+                serde_json::json!({"version": version, "path": path})
+            }
+            Probe::NotFound => serde_json::json!({"available": false}),
+        };
+        (name.to_owned(), probed)
+    })
+    .collect::<serde_json::Map<String, serde_json::Value>>();
+    let mut report = serde_json::json!({
+        "rea": rea_value,
+        "node": node_value,
+        "rea_tools": rea_tools,
+        "harnesses": harnesses,
+        "rustc": rustc,
+        "optional_tools": optional_tools,
+    });
+    if let Some(value) = language_toolchain_report(root) {
+        report["language_toolchain"] = value;
+    }
+    report
+}
+
+fn harness_markers(root: &Path) -> Vec<String> {
+    const MARKERS: [(&str, &str); 4] = [
+        (".claude", "claude"),
+        (".codex", "codex"),
+        (".agents", "agents"),
+        ("opencode.json", "opencode"),
+    ];
+    MARKERS
+        .iter()
+        .filter(|(marker, _)| root.join(marker).exists())
+        .map(|(_, name)| (*name).to_owned())
+        .collect()
+}
+
+fn language_toolchain_report(root: &Path) -> Option<serde_json::Value> {
+    let config_path = root.join(".crabify/config.toml");
+    let text = fs::read_to_string(config_path).ok()?;
+    let value: serde_json::Value = toml::from_str(&text).ok()?;
+    let kind = value.get("kind")?.as_str()?;
+    if kind != "source" {
+        return None;
+    }
+    let language = value.get("language")?.as_str()?;
+    let binary = language_toolchain_binary(language)?;
+    let found = match probe_process_version(binary, &["--version"]) {
+        Probe::Found((version, path)) => {
+            serde_json::json!({"binary": binary, "version": version, "path": path})
+        }
+        Probe::NotFound => serde_json::json!({"binary": binary, "available": false}),
+    };
+    Some(serde_json::json!({"language": language, "toolchain": found}))
+}
+
+fn language_toolchain_binary(language: &str) -> Option<&'static str> {
+    match language {
+        "c" | "cpp" => Some("cc"),
+        "typescript" | "javascript" => Some("tsc"),
+        "python" => Some("python3"),
+        "go" => Some("go"),
+        "java" => Some("javac"),
+        "csharp" => Some("dotnet"),
+        "ruby" => Some("ruby"),
+        "shell" => Some("sh"),
+        "powershell" => Some("pwsh"),
+        _ => None,
+    }
+}
+
+fn preflight<E: Engine + ?Sized>(engine: &E, json: bool) -> Result<(), Outcome> {
+    let rea = engine.rea();
+    let Some(rea_info) = rea.found() else {
+        return Err(emit_error(
+            3,
+            "engine",
+            &format!("rea not found: install with `npx rea-agents setup` (manual: {MANUAL_PATH})"),
+            json,
+        ));
+    };
+    if !engine::version_in_supported_range(&rea_info.version) {
+        return Err(emit_error(
+            3,
+            "engine",
+            &format!(
+                "rea {} is outside supported range >={},<{}: install with `npx rea-agents setup`",
+                rea_info.version,
+                engine::rea_pin::REA_MIN_INCLUSIVE,
+                engine::rea_pin::REA_MAX_EXCLUSIVE,
+            ),
+            json,
+        ));
+    }
+    let node = engine.node();
+    let node_ok = node
+        .found()
+        .is_some_and(|info: &NodeInfo| engine::check_node_version(&info.version).is_some());
+    if !node_ok {
+        return Err(emit_error(
+            3,
+            "engine",
+            &format!(
+                "Node 22 or newer not found: install with `npx rea-agents setup` (manual: {MANUAL_PATH})"
+            ),
+            json,
+        ));
+    }
+    Ok(())
+}
+
+fn run_engine<E: Engine + ?Sized>(cli: &Cli, args: &EngineArgs, engine: &E) -> Outcome {
+    let json = cli.json;
+    if let Err(outcome) = preflight(engine, json) {
+        return outcome;
+    }
+    let root = match resolve_project_root(cli.project.as_deref()) {
+        Ok(root) => root,
+        Err(error) => return error.into_outcome(json),
+    };
+    match args.action {
+        EngineAction::Probe => run_engine_probe(&root, engine, json),
+        EngineAction::Status => run_engine_status(&root, engine, json),
+    }
+}
+
+fn engine_outcome(root: &Path, record: &serde_json::Value, json: bool) -> Outcome {
+    if let Err(error) = write_engine_evidence(root, record) {
+        return emit_error(3, "engine", &error, json);
+    }
+    if json {
+        let stdout = format!(
+            "{}\n",
+            serde_json::to_string(record)
+                .unwrap_or_else(|_| "{\"transport\":\"unknown\"}".to_owned())
+        );
+        Outcome {
+            code: 0,
+            stdout,
+            stderr: String::new(),
+        }
+    } else {
+        let transport = record["transport"].as_str().unwrap_or("unknown");
+        let version = record["rea"].as_str().unwrap_or("unknown");
+        let tools = record["tools"].as_array().map_or(0, Vec::len);
+        Outcome {
+            code: 0,
+            stdout: format!("crabify: rea {version} over {transport} with {tools} tools\n"),
+            stderr: String::new(),
+        }
+    }
+}
+
+fn write_engine_evidence(root: &Path, record: &serde_json::Value) -> Result<(), String> {
+    let evidence_dir = root.join(".crabify/evidence");
+    fs::create_dir_all(&evidence_dir)
+        .map_err(|error| format!("cannot create {}: {error}", evidence_dir.display()))?;
+    let content = serde_json::to_string_pretty(record)
+        .map_err(|error| format!("cannot serialize the engine evidence: {error}"))?;
+    fs::write(evidence_dir.join("engine.json"), format!("{content}\n"))
+        .map_err(|error| format!("cannot write the engine evidence: {error}"))
+}
+
+fn run_engine_probe<E: Engine + ?Sized>(root: &Path, engine: &E, json: bool) -> Outcome {
+    match engine.mcp_probe() {
+        Ok(probe) => {
+            if !engine::version_in_supported_range(&probe.version) {
+                return emit_error(
+                    3,
+                    "engine",
+                    &format!(
+                        "rea {} is outside supported range >={},<{}: install with `npx rea-agents setup`",
+                        probe.version,
+                        engine::rea_pin::REA_MIN_INCLUSIVE,
+                        engine::rea_pin::REA_MAX_EXCLUSIVE,
+                    ),
+                    json,
+                );
+            }
+            let record = serde_json::json!({
+                "transport": "mcp",
+                "rea": probe.version,
+                "tools": probe.tools,
+            });
+            engine_outcome(root, &record, json)
+        }
+        Err(EngineError::Spawn(message)) => emit_error(
+            3,
+            "engine",
+            &format!("rea not found: install with `npx rea-agents setup` ({message})"),
+            json,
+        ),
+        Err(EngineError::Protocol(message)) => {
+            emit_error(3, "engine", &format!("rea mcp failed: {message}"), json)
+        }
+    }
+}
+
+fn run_engine_status<E: Engine + ?Sized>(root: &Path, engine: &E, json: bool) -> Outcome {
+    if let Ok(probe) = engine.mcp_probe() {
+        if !engine::version_in_supported_range(&probe.version) {
+            return emit_error(
+                3,
+                "engine",
+                &format!(
+                    "rea {} is outside supported range >={},<{}: install with `npx rea-agents setup`",
+                    probe.version,
+                    engine::rea_pin::REA_MIN_INCLUSIVE,
+                    engine::rea_pin::REA_MAX_EXCLUSIVE,
+                ),
+                json,
+            );
+        }
+        let record = serde_json::json!({
+            "transport": "mcp",
+            "rea": probe.version,
+            "tools": probe.tools,
+        });
+        return engine_outcome(root, &record, json);
+    }
+    let rea = engine.rea();
+    let Some(info) = rea.found() else {
+        return emit_error(
+            3,
+            "engine",
+            &format!("rea not found: install with `npx rea-agents setup` (manual: {MANUAL_PATH})"),
+            json,
+        );
+    };
+    let record = serde_json::json!({
+        "transport": "cli",
+        "rea": info.version,
+        "tools": [],
+    });
+    engine_outcome(root, &record, json)
+}
+
+fn run_capture<E: Engine + ?Sized>(cli: &Cli, args: &CaptureArgs, engine: &E) -> Outcome {
+    let json = cli.json;
+    if let Err(outcome) = preflight(engine, json) {
+        return outcome;
+    }
+    match &args.action {
+        CaptureAction::Run { .. } => emit_error(
+            2,
+            "usage",
+            "capture run is not implemented yet (ticket 05)",
+            json,
+        ),
+    }
+}
+
+fn run_receipt<E: Engine + ?Sized>(cli: &Cli, _args: &ReceiptArgs, engine: &E) -> Outcome {
+    let json = cli.json;
+    if let Err(outcome) = preflight(engine, json) {
+        return outcome;
+    }
+    emit_error(
+        2,
+        "usage",
+        "receipt is not implemented yet (ticket 04)",
+        json,
+    )
+}
+
+fn run_init_result<E: Engine + ?Sized>(
+    cli: &Cli,
+    args: &InitArgs,
+    engine: &E,
+) -> Result<(PathBuf, PathBuf), InitError> {
+    preflight(engine, cli.json).map_err(InitError::Engine)?;
     if args.statement.trim().is_empty() {
         return Err(InitError::Usage(
             "authorisation statement must not be empty (--statement)".to_owned(),
