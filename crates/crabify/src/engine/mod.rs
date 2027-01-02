@@ -208,15 +208,17 @@ impl Engine for RealEngine {
         let Some(binary) = resolve_on_path(&path, "rea") else {
             return Err(EngineError::Spawn("rea not found on PATH".to_owned()));
         };
-        let mut command = tokio::process::Command::new(&binary);
-        command.arg("mcp");
-        let transport = rmcp::transport::TokioChildProcess::new(command)
-            .map_err(|error| EngineError::Spawn(error.to_string()))?;
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .map_err(|error| EngineError::Protocol(error.to_string()))?;
-        runtime.block_on(async move { probe_mcp_transport(transport).await })
+        runtime.block_on(async move {
+            let mut command = tokio::process::Command::new(&binary);
+            command.arg("mcp");
+            let transport = rmcp::transport::TokioChildProcess::new(command)
+                .map_err(|error| EngineError::Spawn(error.to_string()))?;
+            probe_mcp_transport(transport).await
+        })
     }
 }
 

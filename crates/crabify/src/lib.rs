@@ -756,16 +756,18 @@ fn run_doctor<E: Engine + ?Sized>(cli: &Cli, engine: &E) -> Outcome {
         } else {
             "unreachable"
         };
-        let stderr = format!(
-            "crabify: rea {} (mcp {reachable}), node {}, tools {}\n",
+        let stdout = format!(
+            "crabify: rea {} (pin {}, range {}, mcp {reachable}), node {}, tools {}\n",
             rea["version"].as_str().unwrap_or("unknown"),
+            rea["pin"].as_str().unwrap_or("unknown"),
+            rea["range"].as_str().unwrap_or("unknown"),
             node["version"].as_str().unwrap_or("unknown"),
-            report["tools"].as_array().map_or(0, Vec::len),
+            report["rea_tools"].as_array().map_or(0, Vec::len),
         );
         Outcome {
             code: 0,
-            stdout: String::new(),
-            stderr,
+            stdout,
+            stderr: String::new(),
         }
     }
 }
@@ -802,14 +804,14 @@ fn doctor_report<E: Engine + ?Sized>(engine: &E, root: &Path) -> serde_json::Val
         Probe::NotFound => serde_json::json!({"available": false}),
     };
     let optional_tools = [
-        ("c2rust", &["--version"][..]),
-        ("cargo-fuzz", &["--version"][..]),
-        ("cargo", &["miri", "--version"][..]),
-        ("kani", &["--version"][..]),
+        ("c2rust", "c2rust", &["--version"][..]),
+        ("cargo-fuzz", "cargo-fuzz", &["--version"][..]),
+        ("miri", "cargo", &["miri", "--version"][..]),
+        ("kani", "kani", &["--version"][..]),
     ]
     .into_iter()
-    .map(|(name, arguments)| {
-        let probed = match probe_process_version(name, arguments) {
+    .map(|(name, program, arguments)| {
+        let probed = match probe_process_version(program, arguments) {
             Probe::Found((version, path)) => {
                 serde_json::json!({"version": version, "path": path})
             }
