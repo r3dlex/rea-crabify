@@ -1,3 +1,8 @@
+---
+okf_version: "0.2"
+type: retrospective
+---
+
 # Retrospective: r3dlex/opencode-mistral-vibe-agent (2027-01-01)
 
 Scope: the Mistral Vibe agent Rust conversion in `r3dlex/opencode-mistral-vibe-agent`, from governance initialization (PR #1, 2026-12-27) to the evidence snapshot of 2027-01-01 ~16:08 Europe/Berlin. Prepared for the rea-crabify retrospective PR per André's request of 2027-01-01.
@@ -6,7 +11,7 @@ Method and evidence base: GitHub PR/run snapshots taken 2027-01-01 ~16:08 Europe
 
 ## How much of this conversion actually used Crabify
 
-**Based on the repository's own spec and tickets, the conversion proceeded without Crabify's conversion pipeline.** PR authorship alone proves nothing either way — 50 of the 54 PRs in the snapshot were authored by the Superman bot app and 4 (#36, #37, #52, #53) by glenn-the-frog — so the evidence is the effort's own records. The effort spec names rea-crabify as "the translation-process front" for the migration, but records that the TypeScript/JavaScript behavioural-capture stage "remains blocked by tickets 05 and 06", that a spec-branch proposal extending it (MJS, bun test, a Bun differential oracle, Windows/bun:ffi parity, proposed ADR 0018 and CRB-013) "remains unmerged and blocked", and that "no translation-front pilot implementation may start while its proposal is unmerged or unapproved". The Rust slices that did land (slice A require_identity, slice B budget reading, PRs #49, #52, #53; the pure UTF-16 redaction core PR #31; the Rust CI gate PR #41) were implemented manually under Superman tickets with hand-written shared golden vectors, not produced by Crabify capture, per the spec's record that no translation-front pilot may start while its proposal is unmerged. No work is attributed to Crabify here without evidence; this retrospective makes no stronger claim than the spec and tickets support.
+**Based on the repository's own spec and tickets, the conversion proceeded without Crabify's conversion pipeline.** PR authorship alone proves nothing either way — 50 of the 54 PRs in the snapshot were authored by the Superman bot app and 4 (#36, #37, #52, #53) by a helper account — so the evidence is the effort's own records. The effort spec names rea-crabify as "the translation-process front" for the migration, but records that the TypeScript/JavaScript behavioural-capture stage "remains blocked by tickets 05 and 06", that a spec-branch proposal extending it (MJS, bun test, a Bun differential oracle, Windows/bun:ffi parity, proposed ADR 0018 and CRB-013) "remains unmerged and blocked", and that "no translation-front pilot implementation may start while its proposal is unmerged or unapproved". The Rust slices that did land (slice A require_identity, slice B budget reading, PRs #49, #52, #53; the pure UTF-16 redaction core PR #31; the Rust CI gate PR #41) were implemented manually under Superman tickets with hand-written shared golden vectors, not produced by Crabify capture, per the spec's record that no translation-front pilot may start while its proposal is unmerged. No work is attributed to Crabify here without evidence; this retrospective makes no stronger claim than the spec and tickets support.
 
 ## What went well
 
@@ -40,19 +45,19 @@ Method: the run snapshot contains `createdAt`, `updatedAt`, `headSha`, `headBran
 
 ## Incident: shared-checkout dependency mutation (2027-01-01, addendum)
 
-While fixing Superman PR #307, an agent ran `pnpm install` in a shared main checkout of `r3dlex/superman` instead of its own worktree. The install removed most installed dependencies; they were restored by copying from another worktree with the same lockfile. No tracked files changed. Root cause (as stated in André's addendum of 16:15 Berlin): a dependency-mutating command ran in a shared checkout instead of the agent's own per-task worktree. Lessons and guards are proposed in [the Superman ticket](https://github.com/r3dlex/superman/pull/336) and in ticket 04 of this retrospective's ticket set; the same guards are built into [the template](TEMPLATE.md). A tree restored by copying can silently diverge from its lockfile, so the next install in that checkout is not trustworthy evidence; re-verification should be read-only or done in a fresh worktree, never a mutating install in the shared checkout. Note also that `--frozen-lockfile` alone would not have prevented this: it keeps the lockfile unchanged but does not protect the installed dependency tree.
+While fixing Superman PR #307, an agent ran `pnpm install` in a shared main checkout of `r3dlex/superman` instead of its own worktree. The install removed most installed dependencies; they were restored by copying from another worktree with the same lockfile. No tracked files changed. Root cause (as stated in André's addendum of 16:15 Berlin): a dependency-mutating command ran in a shared checkout instead of the agent's own per-task worktree. Lessons and guards are proposed in the Superman ticket (r3dlex/superman PR #336) and in ticket 04 of this retrospective's ticket set; the same guards are built into [the template](TEMPLATE.md). A tree restored by copying can silently diverge from its lockfile, so the next install in that checkout is not trustworthy evidence; re-verification should be read-only or done in a fresh worktree, never a mutating install in the shared checkout. Note also that `--frozen-lockfile` alone would not have prevented this: it keeps the lockfile unchanged but does not protect the installed dependency tree.
 
 ## Concrete Crabify changes (ticket set)
 
 Filed under `.scratch/crabify-retro-2027-01/issues/` in this PR, priority-ordered with the upcoming Python-to-Rust migration first:
 
-1. [01-python-faithful-stage-critical-path.md](../issues/01-python-faithful-stage-critical-path.md) (P0) — land the capture/compare chain so the Python faithful stage (ticket 20) can start before the upcoming Python-to-Rust migration.
-2. [02-retrospective-phase-and-time-to-green.md](../issues/02-retrospective-phase-and-time-to-green.md) (P0) — a mandatory retrospective phase in the pipeline, with run-record-based time-to-green evidence in receipts; directly answers the "proposals pending, none implemented" failure above.
-3. [03-doctor-preflight-report.md](../issues/03-doctor-preflight-report.md) (P1) — machine-readable toolchain preflight delta (package-manager pins and frozen modes) before capture starts.
-4. [04-shared-checkout-dependency-guard.md](../issues/04-shared-checkout-dependency-guard.md) (P1) — worktree-only, frozen-lockfile guidance born from the incident above.
-5. [05-scenario-environment-sensitivity.md](../issues/05-scenario-environment-sensitivity.md) (P1) — record environment sensitivity in captured scenarios so faithful tests do not inherit flakes.
-6. [06-accepted-residual-vocabulary.md](../issues/06-accepted-residual-vocabulary.md) (P2) — receipt/verdict vocabulary for owner-accepted residuals with reversal paths.
-7. [07-ticket-status-vocabulary.md](../issues/07-ticket-status-vocabulary.md) (P2) — crabify's retrospective ticket format and template emit the Superman status vocabulary from the start.
+1. `01-python-faithful-stage-critical-path.md` (P0) — land the capture/compare chain so the Python faithful stage (ticket 20) can start before the upcoming Python-to-Rust migration.
+2. `02-retrospective-phase-and-time-to-green.md` (P0) — a mandatory retrospective phase in the pipeline, with run-record-based time-to-green evidence in receipts; directly answers the "proposals pending, none implemented" failure above.
+3. `03-doctor-preflight-report.md` (P1) — machine-readable toolchain preflight delta (package-manager pins and frozen modes) before capture starts.
+4. `04-shared-checkout-dependency-guard.md` (P1) — worktree-only, frozen-lockfile guidance born from the incident above.
+5. `05-scenario-environment-sensitivity.md` (P1) — record environment sensitivity in captured scenarios so faithful tests do not inherit flakes.
+6. `06-accepted-residual-vocabulary.md` (P2) — receipt/verdict vocabulary for owner-accepted residuals with reversal paths.
+7. `07-ticket-status-vocabulary.md` (P2) — crabify's retrospective ticket format and template emit the Superman status vocabulary from the start.
 
 Already tracked elsewhere, linked not duplicated: agent approval via the review identity is open as rea-crabify PR #5; the Windows/bun:ffi parity proposal lives in that repo's own spec branch.
 

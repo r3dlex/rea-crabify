@@ -1,6 +1,11 @@
+---
+okf_version: "0.2"
+type: template
+---
+
 # Retrospective template and checklist
 
-Copy this file to `.scratch/<migration-slug>/retrospectives/YYYY-MM-DD-<tool>.md` — the stable, gate-compliant location, allowed on a `spec/<migration-slug>` branch — at the end of every per-tool migration and fill every section. Delete these instructions. A retrospective that cannot fill a section says so explicitly and lists what data is missing; it never invents numbers.
+Copy this file to `wiki/retrospectives/YYYY-MM-DD-<tool>.md` — the stable, gate-compliant wiki location (owner decision 0617: move into wiki) — at the end of every per-tool migration and fill every section. Delete these instructions. A retrospective that cannot fill a section says so explicitly and lists what data is missing; it never invents numbers.
 
 ## 1. Scope, method and evidence base
 

@@ -19,7 +19,7 @@ The agy conversion carried a 22-HIGH Trivy residual (tar 7.5.23 in dormant trans
 ## Evidence
 
 - r3dlex/opencode-agy-rust-agent effort spec wave records: ticket 02 residual accepted 2026-12-28 (22 HIGH + 5 moderate, blast-radius proof, reversal path) and the G11 accepted residual in the ticket 11 adoption decisions; PRs #32 and #34 (known-red records and delegation declarations, open at snapshot time).
-- .scratch/crabify-retro-2027-01/retrospectives/2027-01-01-opencode-agy-rust-agent.md, "What did not go well" (gate red throughout with the accepted residual recurring in every run).
+- wiki/retrospectives/2027-01-01-opencode-agy-rust-agent.md, "What did not go well" (gate red throughout with the accepted residual recurring in every run).
 - docs/adr/0005-optional-external-tools.md (unarmed-with-reason, never pass) as the adjacent existing vocabulary.
 - André's settled decision 2027-01-01 13:11 Berlin (Superman ticket 178: Trivy scans Cargo.lock only) — settled for r3dlex/rea-crabify; treated as settled, this ticket does not reopen it.
 

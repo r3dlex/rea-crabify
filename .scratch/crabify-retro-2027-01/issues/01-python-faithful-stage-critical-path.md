@@ -18,8 +18,8 @@ Both 2027-01-01 retrospectives found the same wall in the repositories' own spec
 
 ## Evidence
 
-- .scratch/crabify-retro-2027-01/retrospectives/2027-01-01-opencode-agy-rust-agent.md, section "How much of this conversion actually used Crabify" (ticket 17 blocked; owner wave reorder 2026-12-28: Rust slices proceed without the Crabify parity-receipt process).
-- .scratch/crabify-retro-2027-01/retrospectives/2027-01-01-opencode-mistral-vibe-agent.md, same section (capture stage blocked by upstream tickets 05 and 06; pilot proposal unmerged).
+- wiki/retrospectives/2027-01-01-opencode-agy-rust-agent.md, section "How much of this conversion actually used Crabify" (ticket 17 blocked; owner wave reorder 2026-12-28: Rust slices proceed without the Crabify parity-receipt process).
+- wiki/retrospectives/2027-01-01-opencode-mistral-vibe-agent.md, same section (capture stage blocked by upstream tickets 05 and 06; pilot proposal unmerged).
 - docs/tickets/README.md: docs/tickets/20 blocked by 05, 06, 10; docs/adr/0017-v0-source-languages.md (Python behavioural-capture stage); docs/tickets/20-python-faithful-stage.md (fixture `examples/toy-py/`, language recorded in `.crabify/config.toml`).
 - r3dlex/opencode-agy-rust-agent PR #28 (ticket 13, Rust pure core) open at snapshot time, proceeding without Crabify receipts.
 

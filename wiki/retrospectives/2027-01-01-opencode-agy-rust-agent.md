@@ -1,3 +1,8 @@
+---
+okf_version: "0.2"
+type: retrospective
+---
+
 # Retrospective: r3dlex/opencode-agy-rust-agent (2027-01-01)
 
 Scope: the Antigravity OpenCode provider Rust conversion in `r3dlex/opencode-agy-rust-agent`, from the Superman adoption (PR #1, 2026-12-27) to the evidence snapshot of 2027-01-01 ~16:08 Europe/Berlin. Prepared for the rea-crabify retrospective PR per André's request of 2027-01-01.
@@ -43,19 +48,19 @@ Method: PR lifetime = `mergedAt - createdAt` from the PR snapshot (cycle time, i
 
 ## Incident: shared-checkout dependency mutation (2027-01-01, addendum)
 
-While fixing Superman PR #307, an agent ran `pnpm install` in a shared main checkout of `r3dlex/superman` instead of its own worktree. The install removed most installed dependencies; they were restored by copying from another worktree with the same lockfile. No tracked files changed. Root cause (as stated in André's addendum of 16:15 Berlin): a dependency-mutating command ran in a shared checkout instead of the agent's own per-task worktree. Lessons and guards are proposed in [the Superman ticket](https://github.com/r3dlex/superman/pull/336) and in ticket 04 of this retrospective's ticket set; the same guards are built into [the template](TEMPLATE.md). A tree restored by copying can silently diverge from its lockfile, so the next install in that checkout is not trustworthy evidence; re-verification should be read-only or done in a fresh worktree, never a mutating install in the shared checkout. Note also that `--frozen-lockfile` alone would not have prevented this: it keeps the lockfile unchanged but does not protect the installed dependency tree.
+While fixing Superman PR #307, an agent ran `pnpm install` in a shared main checkout of `r3dlex/superman` instead of its own worktree. The install removed most installed dependencies; they were restored by copying from another worktree with the same lockfile. No tracked files changed. Root cause (as stated in André's addendum of 16:15 Berlin): a dependency-mutating command ran in a shared checkout instead of the agent's own per-task worktree. Lessons and guards are proposed in the Superman ticket (r3dlex/superman PR #336) and in ticket 04 of this retrospective's ticket set; the same guards are built into [the template](TEMPLATE.md). A tree restored by copying can silently diverge from its lockfile, so the next install in that checkout is not trustworthy evidence; re-verification should be read-only or done in a fresh worktree, never a mutating install in the shared checkout. Note also that `--frozen-lockfile` alone would not have prevented this: it keeps the lockfile unchanged but does not protect the installed dependency tree.
 
 ## Concrete Crabify changes (ticket set)
 
 Filed under `.scratch/crabify-retro-2027-01/issues/` in this PR, priority-ordered with the upcoming Python-to-Rust migration first:
 
-1. [01-python-faithful-stage-critical-path.md](../issues/01-python-faithful-stage-critical-path.md) (P0) — land the capture/compare chain so the Python faithful stage (ticket 20) can start before the upcoming Python-to-Rust migration.
-2. [02-retrospective-phase-and-time-to-green.md](../issues/02-retrospective-phase-and-time-to-green.md) (P0) — a mandatory retrospective phase in the pipeline, with per-gate timing evidence in receipts.
-3. [03-doctor-preflight-report.md](../issues/03-doctor-preflight-report.md) (P1) — machine-readable toolchain preflight delta (package-manager pins and frozen modes) before capture starts.
-4. [04-shared-checkout-dependency-guard.md](../issues/04-shared-checkout-dependency-guard.md) (P1) — worktree-only, frozen-lockfile guidance born from the incident above.
-5. [05-scenario-environment-sensitivity.md](../issues/05-scenario-environment-sensitivity.md) (P1) — record environment sensitivity in captured scenarios so faithful tests do not inherit flakes.
-6. [06-accepted-residual-vocabulary.md](../issues/06-accepted-residual-vocabulary.md) (P2) — receipt/verdict vocabulary for owner-accepted residuals with reversal paths.
-7. [07-ticket-status-vocabulary.md](../issues/07-ticket-status-vocabulary.md) (P2) — crabify's retrospective ticket format and template emit the Superman status vocabulary from the start.
+1. `01-python-faithful-stage-critical-path.md` (P0) — land the capture/compare chain so the Python faithful stage (ticket 20) can start before the upcoming Python-to-Rust migration.
+2. `02-retrospective-phase-and-time-to-green.md` (P0) — a mandatory retrospective phase in the pipeline, with per-gate timing evidence in receipts.
+3. `03-doctor-preflight-report.md` (P1) — machine-readable toolchain preflight delta (package-manager pins and frozen modes) before capture starts.
+4. `04-shared-checkout-dependency-guard.md` (P1) — worktree-only, frozen-lockfile guidance born from the incident above.
+5. `05-scenario-environment-sensitivity.md` (P1) — record environment sensitivity in captured scenarios so faithful tests do not inherit flakes.
+6. `06-accepted-residual-vocabulary.md` (P2) — receipt/verdict vocabulary for owner-accepted residuals with reversal paths.
+7. `07-ticket-status-vocabulary.md` (P2) — crabify's retrospective ticket format and template emit the Superman status vocabulary from the start.
 
 ## Unknowns
 

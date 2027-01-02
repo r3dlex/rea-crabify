@@ -19,8 +19,8 @@ Both retrospectives record environment provisioning discovered mid-flight: the a
 ## Evidence
 
 - docs/spec/cli.md, the `doctor [--json]` and `engine status/probe` rows (existing scope, ticket 03); r3dlex/rea-crabify PR #8 (open implementation of docs/tickets/03).
-- .scratch/crabify-retro-2027-01/retrospectives/2027-01-01-opencode-agy-rust-agent.md, "What did not go well" (provisioning discovered mid-flight; pnpm pin mismatch in PR #35 comment evidence).
-- .scratch/crabify-retro-2027-01/retrospectives/TEMPLATE.md, dependency-mutation guard table (the frozen modes this delta verifies).
+- wiki/retrospectives/2027-01-01-opencode-agy-rust-agent.md, "What did not go well" (provisioning discovered mid-flight; pnpm pin mismatch in PR #35 comment evidence).
+- wiki/retrospectives/TEMPLATE.md, dependency-mutation guard table (the frozen modes this delta verifies).
 
 ## Acceptance criteria
 

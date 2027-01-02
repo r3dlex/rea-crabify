@@ -20,7 +20,7 @@ Both conversions lost days to flakes that were environment assumptions baked int
 
 - r3dlex/opencode-agy-rust-agent .scratch/opencode-agy-agent-rust/issues/20-deflake-signin-confirmation-test.md (mtime granularity root cause with CI run evidence) and 19-deflake-containment-tests.md.
 - r3dlex/opencode-mistral-vibe-agent issues 10-bugfix-async-log-flush.md, 19-test-infra-load-hardening.md, 24-bugfix-windows-log-flush-margin.md; PR #10 blocking review comment (cancelSettleMs 200 to 5000 hiding a race; disposal path leaking intervals on rejection).
-- .scratch/crabify-retro-2027-01/retrospectives/2027-01-01-opencode-agy-rust-agent.md and 2027-01-01-opencode-mistral-vibe-agent.md, "What did not go well" (flaky tests sections).
+- wiki/retrospectives/2027-01-01-opencode-agy-rust-agent.md and wiki/retrospectives/2027-01-01-opencode-mistral-vibe-agent.md, "What did not go well" (flaky tests sections).
 
 ## Acceptance criteria
 

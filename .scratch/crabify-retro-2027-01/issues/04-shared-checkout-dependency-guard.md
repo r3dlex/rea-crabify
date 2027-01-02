@@ -18,10 +18,10 @@ On 2027-01-01, while fixing Superman PR #307, an agent ran `pnpm install` in a s
 
 ## Evidence
 
-- .scratch/crabify-retro-2027-01/retrospectives/2027-01-01-opencode-agy-rust-agent.md and 2027-01-01-opencode-mistral-vibe-agent.md, section "Incident: shared-checkout dependency mutation".
+- wiki/retrospectives/2027-01-01-opencode-agy-rust-agent.md and 2027-01-01-opencode-mistral-vibe-agent.md, section "Incident: shared-checkout dependency mutation".
 - André's addendum of 2027-01-01 16:15 Berlin (incident report and the three proposed guards).
 - https://github.com/r3dlex/superman/pull/336 (Superman ticket 186, same guard upstream).
-- .scratch/crabify-retro-2027-01/retrospectives/TEMPLATE.md, dependency-mutation guard checklist (lockfile immutability vs install-tree isolation; per-package-manager modes).
+- wiki/retrospectives/TEMPLATE.md, dependency-mutation guard checklist (lockfile immutability vs install-tree isolation; per-package-manager modes).
 
 ## Acceptance criteria
 
