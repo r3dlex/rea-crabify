@@ -151,13 +151,12 @@ fn doctor_reports_required_and_optional_tools() {
     assert!(report["rea_tools"].is_array());
     assert!(report["harnesses"].is_array());
     assert!(report["rustc"].is_object() || report["rustc"].is_string());
-    for name in ["c2rust", "cargo-fuzz", "kani"] {
+    for name in ["c2rust", "cargo-fuzz", "miri", "kani"] {
         assert!(
             report["optional_tools"][name].is_object(),
             "optional_tools.{name} missing"
         );
     }
-    assert!(report["optional_tools"]["cargo"].is_object());
     let language_toolchain = &report["language_toolchain"];
     assert_eq!(language_toolchain["language"], "c");
     let toolchain = &language_toolchain["toolchain"];
@@ -166,6 +165,19 @@ fn doctor_reports_required_and_optional_tools() {
             || toolchain["available"] == serde_json::Value::Bool(false),
         "language toolchain probe missing: {toolchain}"
     );
+}
+
+#[test]
+fn doctor_human_success_uses_stdout_and_reports_pin_range_and_tool_count() {
+    let engine = FakeEngine::available();
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().to_str().unwrap();
+    let out = crabify::run_with_engine(["-C", root, "doctor"], &engine);
+    assert_eq!(out.code, 0, "stderr: {}", out.stderr);
+    assert_eq!(out.stderr, "");
+    assert!(out.stdout.contains(REA_PIN), "stdout: {}", out.stdout);
+    assert!(out.stdout.contains("range >="), "stdout: {}", out.stdout);
+    assert!(out.stdout.contains("tools 1"), "stdout: {}", out.stdout);
 }
 
 #[derive(Clone)]

@@ -38,6 +38,28 @@ fn fake_path_env() -> (tempfile::TempDir, std::ffi::OsString) {
 }
 
 #[test]
+fn binary_doctor_with_fake_toolchain_uses_stdout_without_panicking() {
+    let (_fake, fake_path) = fake_path_env();
+    let dir = tempfile::tempdir().unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_crabify"))
+        .current_dir(dir.path())
+        .env("PATH", &fake_path)
+        .arg("doctor")
+        .output()
+        .unwrap();
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(out.stderr, b"");
+    let stdout = String::from_utf8(out.stdout).expect("utf-8 stdout");
+    assert!(stdout.contains("crabify: rea "), "stdout: {stdout}");
+    assert!(stdout.contains("tools 0"), "stdout: {stdout}");
+}
+
+#[test]
 fn binary_prints_version() {
     let out = Command::new(env!("CARGO_BIN_EXE_crabify"))
         .arg("--version")
